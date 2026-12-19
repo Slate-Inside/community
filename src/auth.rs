@@ -1,4 +1,4 @@
-//! Who is asking. Signing in is done by the Raye account: this server only
+//! Who is asking. Signing in is done by the Slate account: this server only
 //! turns a ticket from it into a session cookie of its own.
 
 use std::net::{IpAddr, SocketAddr};
@@ -22,7 +22,7 @@ use crate::{ratelimit, text, ticket, Shared};
 
 const SESSION_DAYS: i64 = 30;
 const STATE_SECS: i64 = 600;
-pub const CSRF_HEADER: &str = "x-raye-csrf";
+pub const CSRF_HEADER: &str = "x-slate-csrf";
 
 pub fn random_token() -> String {
     use base64::Engine;
@@ -147,7 +147,7 @@ impl FromRequestParts<Shared> for Viewer {
     type Rejection = Error;
 
     async fn from_request_parts(parts: &mut Parts, app: &Shared) -> Result<Self> {
-        let Some(token) = cookie(&parts.headers, &cookie_name(app, "raye_community")) else { return Err(Error::SignedOut) };
+        let Some(token) = cookie(&parts.headers, &cookie_name(app, "slate_community")) else { return Err(Error::SignedOut) };
         if token.len() != 43 {
             return Err(Error::SignedOut);
         }
@@ -236,13 +236,13 @@ pub async fn start(State(app): State<Shared>, Query(q): Query<StartQuery>) -> Re
     };
     let mut res = Redirect::to(&to).into_response();
     // Lax: it has to come back with the top-level navigation from the account site.
-    set_cookie(&app, &mut res, &cookie_name(&app, "raye_community_state"), &state, STATE_SECS, "Lax");
+    set_cookie(&app, &mut res, &cookie_name(&app, "slate_community_state"), &state, STATE_SECS, "Lax");
     res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     res
 }
 
 /// `POST /api/auth/state`: issues a fresh sign-in state cookie and returns it as
-/// JSON so the Raye Linux desktop window can ask the local Raye Account daemon
+/// JSON so the SlateOS desktop window can ask the local Slate Account daemon
 /// for a signed ticket without opening the browser login page.
 pub async fn issue_state(State(app): State<Shared>, ClientIp(ip): ClientIp) -> Result<Response> {
     if !app.limits.allow(&format!("signin:{ip}"), ratelimit::SIGN_IN) {
@@ -250,7 +250,7 @@ pub async fn issue_state(State(app): State<Shared>, ClientIp(ip): ClientIp) -> R
     }
     let state = random_token();
     let mut res = (StatusCode::OK, Json(json!({"state": state}))).into_response();
-    set_cookie(&app, &mut res, &cookie_name(&app, "raye_community_state"), &state, STATE_SECS, "Lax");
+    set_cookie(&app, &mut res, &cookie_name(&app, "slate_community_state"), &state, STATE_SECS, "Lax");
     Ok(res)
 }
 
@@ -277,7 +277,7 @@ pub async fn exchange(
     })?;
     // The state cookie this browser got from /auth/start: without it, a
     // ticket of someone else's account could be slipped into this browser.
-    let state_cookie = cookie(&headers, &cookie_name(&app, "raye_community_state")).unwrap_or_default();
+    let state_cookie = cookie(&headers, &cookie_name(&app, "slate_community_state")).unwrap_or_default();
     if state_cookie.is_empty() || !ct_eq(state_cookie.as_bytes(), t.state.as_bytes()) {
         return Err(Error::Bad("bad_state"));
     }
@@ -293,9 +293,9 @@ pub async fn exchange(
     }
     let name = text::name(&t.name);
     let badges = ticket::clean_badges(&t.badges);
-    // The role is the Raye account's: written at every sign-in, so a change
+    // The role is the Slate account's: written at every sign-in, so a change
     // made on the account site takes effect at the next one. Only a ticket
-    // from an account server without roles falls back on RAYE_COMMUNITY_STAFF;
+    // from an account server without roles falls back on SLATE_COMMUNITY_STAFF;
     // a role this server does not know counts as member.
     let from_account = t.role.as_deref().map(|r| Role::parse(r).unwrap_or(Role::Member).as_str());
     let staff = app.config.staff.contains(&t.sub);
@@ -332,8 +332,8 @@ pub async fn exchange(
         .execute(&app.db)
         .await?;
     let mut res = (StatusCode::OK, Json(json!({"ok": true}))).into_response();
-    set_cookie(&app, &mut res, &cookie_name(&app, "raye_community"), &token, SESSION_DAYS * 86400, "Strict");
-    set_cookie(&app, &mut res, &cookie_name(&app, "raye_community_state"), "", 0, "Lax");
+    set_cookie(&app, &mut res, &cookie_name(&app, "slate_community"), &token, SESSION_DAYS * 86400, "Strict");
+    set_cookie(&app, &mut res, &cookie_name(&app, "slate_community_state"), "", 0, "Lax");
     Ok(res)
 }
 
@@ -341,7 +341,7 @@ pub async fn exchange(
 pub async fn signout(State(app): State<Shared>, v: Viewer) -> Result<Response> {
     sqlx::query("DELETE FROM sessions WHERE token_hash = $1").bind(&v.token_hash).execute(&app.db).await?;
     let mut res = Json(json!({"ok": true})).into_response();
-    set_cookie(&app, &mut res, &cookie_name(&app, "raye_community"), "", 0, "Strict");
+    set_cookie(&app, &mut res, &cookie_name(&app, "slate_community"), "", 0, "Strict");
     // Pages of this session still open elsewhere: stop their live feed.
     let still: (i64,) = sqlx::query_as("SELECT count(*) FROM sessions WHERE account_id = $1")
         .bind(v.account_id)

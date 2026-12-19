@@ -1,10 +1,10 @@
-raye-community (1.0.3) resolute; urgency=medium
+slate-community (1.0.3) resolute; urgency=medium
 
-  * Raye Community opens maximized on a screen too small for its page.
+  * Slate Community opens maximized on a screen too small for its page.
 
  -- Raye Linux <raye-linux@users.noreply.github.com>  Thu, 10 Dec 2026 15:42:57 +0000
 
-raye-community (1.0.2) resolute; urgency=medium
+slate-community (1.0.2) resolute; urgency=medium
 
   * Play a real two-tone ping sound on incoming desktop notifications, even
     when the window is closed to the background system tray.
@@ -13,21 +13,21 @@ raye-community (1.0.2) resolute; urgency=medium
 
  -- Raye Linux <raye-linux@users.noreply.github.com>  Mon, 07 Dec 2026 16:00:00 +0000
 
-raye-community (1.0.1) resolute; urgency=medium
+slate-community (1.0.1) resolute; urgency=medium
 
   * Release the Matrix community desktop client and current role/avatar sync.
 
  -- Raye Linux <raye-linux@users.noreply.github.com>  Mon, 07 Dec 2026 10:35:00 +0000
 
-raye-community (1.0~rc3) resolute; urgency=medium
+slate-community (1.0~rc3) resolute; urgency=medium
 
-  * Raye Community beta: Raye's own chat in Start, signed in with your
-    Raye account.
+  * Slate Community beta: Slate's own chat in Start, signed in with your
+    Slate account.
   * The window keeps you signed in, opens other links in your web browser,
     and says so when the chat can't be reached.
-  * Your role and your Raye account badges come from your Raye account, and
+  * Your role and your Slate account badges come from your Slate account, and
     badges show next to your name in the chat.
-  * Roles are no longer set in the chat itself: the Raye Team sets them on
+  * Roles are no longer set in the chat itself: the Slate Team sets them on
     the account site.
 
  -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 26 Nov 2026 02:00:00 +0000

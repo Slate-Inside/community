@@ -8,7 +8,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-WINDOWS = ["app/raye-community.qml"]
+WINDOWS = ["app/slate-community.qml"]
 FULL_HD = (1920, 1032)
 SHARE = 0.9
 

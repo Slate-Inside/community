@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Slate Community Matrix Media 100 GiB Storage Cap GC every 10 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+Unit=slate-matrix-media-gc.service
+
+[Install]
+WantedBy=timers.target

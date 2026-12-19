@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Pre-provision all Raye Account members (staff + community users) directly into
-Raye Community Matrix spaces & rooms so nobody needs to accept an invite.
+"""Pre-provision all Slate Account members (staff + community users) directly into
+Slate Community Matrix spaces & rooms so nobody needs to accept an invite.
 
-Reads accounts & badges from PostgreSQL (raye-account DB or raye-community DB),
+Reads accounts & badges from PostgreSQL (slate-account DB or slate-community DB),
 registers/logs each user into Tuwunel via EdDSA JWT, updates their displayname,
-joins them directly into #raye-linux + all public spaces/rooms + all private rooms
+joins them directly into #slateos + all public spaces/rooms + all private rooms
 matching their role/badges, and applies their Matrix power levels.
 """
 from __future__ import annotations
@@ -37,8 +37,8 @@ def mint_eddsa_jwt(pem_path: str, localpart: str) -> str:
     now = int(time.time())
     head = b64url(json.dumps({"alg": "EdDSA", "typ": "JWT"}, separators=(",", ":")).encode())
     body = b64url(json.dumps({
-        "iss": "raye-community",
-        "aud": "raye-matrix",
+        "iss": "slate-community",
+        "aud": "slate-matrix",
         "sub": localpart,
         "iat": now,
         "exp": now + 120,
@@ -63,7 +63,7 @@ def base_localpart(name: str, account_id: str) -> str:
     s = s.strip("._-")
     if len(s) < 2:
         s = "u" + account_id.replace("-", "")[:8]
-    return f"raye-{s}"
+    return f"slate-{s}"
 
 
 def matrix_call(hs: str, path: str, method="GET", body=None, token=None):
@@ -80,18 +80,18 @@ def matrix_call(hs: str, path: str, method="GET", body=None, token=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--homeserver", default="http://127.0.0.1:8008")
-    p.add_argument("--domain", default="rayelinux.com")
-    p.add_argument("--jwt-pem", default="/etc/raye-community/matrix-jwt.pem")
+    p.add_argument("--domain", default="slateos.invalid")
+    p.add_argument("--jwt-pem", default="/etc/slate-community/matrix-jwt.pem")
     p.add_argument("--accounts-json", required=True, help="JSON file of [{account_id, display_name, role, badges, banned, muted}]")
     args = p.parse_args()
 
-    admin_tok = os.environ["RAYE_MATRIX_ADMIN_TOKEN"]
+    admin_tok = os.environ["SLATE_MATRIX_ADMIN_TOKEN"]
     admin_mx = mr.Matrix(args.homeserver, args.domain, admin_tok)
     accounts = json.loads(Path(args.accounts_json).read_text(encoding="utf-8"))
 
     # Resolve all space & room IDs once
     room_map = {}
-    targets = [("raye-linux", "public", None)]
+    targets = [("slateos", "public", None)]
     for cat_alias, _cat_name, cat_vis, cat_access, rooms in mr.CATEGORIES:
         targets.append((cat_alias, cat_vis, cat_access))
         for r_alias, _r_name, _r_topic, r_vis, _r_pl, r_access in rooms:
@@ -108,7 +108,7 @@ def main():
         if acc.get("banned"):
             continue
         acc_id = acc["account_id"]
-        name = (acc.get("display_name") or acc.get("handle") or "Raye User").strip()
+        name = (acc.get("display_name") or acc.get("handle") or "Slate User").strip()
         role = acc.get("role") or "member"
         badges = acc.get("badges") or []
 
@@ -143,7 +143,7 @@ def main():
             sess = matrix_call(args.homeserver, "/login", "POST", {
                 "type": "org.matrix.login.jwt",
                 "token": token_jwt,
-                "initial_device_display_name": "Raye Pre-Provision",
+                "initial_device_display_name": "Slate Pre-Provision",
             })
         except Exception as exc:
             print(f"SKIP {lp} ({name}): login failed: {exc}")

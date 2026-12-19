@@ -22,14 +22,14 @@ tar -xf "$work/source.tar" -C "$work/source"
 (
     cd "$work/source"
     git init -q
-    git apply --check "$deploy/cinny-raye.patch"
-    git apply "$deploy/cinny-raye.patch"
+    git apply --check "$deploy/cinny-slate.patch"
+    git apply "$deploy/cinny-slate.patch"
     sed -i "s@base: '/',@base: '/cinny/',@" build.config.ts
-    cp "$deploy/../web/logo.png" public/raye-logo.png
+    cp "$deploy/../web/logo.png" public/slate-logo.png
     HUSKY=0 npm ci --cache "$PWD/.npm-cache"
     npm run build
     cp "$deploy"/matrix-web/* dist/
-    cp public/raye-logo.png dist/
+    cp public/slate-logo.png dist/
     python3 "$deploy/brand-cinny.py" dist
 )
 mkdir -- "$output"

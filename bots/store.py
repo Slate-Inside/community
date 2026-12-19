@@ -1,4 +1,4 @@
-"""SQLite state store for Raye Community Matrix bots (tickets, moderation, sync cursor)."""
+"""SQLite state store for Slate Community Matrix bots (tickets, moderation, sync cursor)."""
 
 from __future__ import annotations
 

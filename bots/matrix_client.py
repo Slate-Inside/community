@@ -100,15 +100,15 @@ def _b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
-def sign_matrix_jwt(seed_b64: str, localpart: str, *, issuer: str = "raye-community",
-                    audience: str = "raye-matrix", ttl_secs: int = 120) -> str:
+def sign_matrix_jwt(seed_b64: str, localpart: str, *, issuer: str = "slate-community",
+                    audience: str = "slate-matrix", ttl_secs: int = 120) -> str:
     """Create an EdDSA JWT accepted by Tuwunel's `org.matrix.login.jwt`."""
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
     padded = seed_b64.strip() + "=" * (-len(seed_b64.strip()) % 4)
     seed = base64.urlsafe_b64decode(padded)
     if len(seed) != 32:
-        raise ValueError("RAYE_COMMUNITY_MATRIX_SEED must decode to 32 bytes")
+        raise ValueError("SLATE_COMMUNITY_MATRIX_SEED must decode to 32 bytes")
     key = Ed25519PrivateKey.from_private_bytes(seed)
     now = int(time.time())
     head = _b64url(json.dumps({"alg": "EdDSA", "typ": "JWT"}, separators=(",", ":")).encode())

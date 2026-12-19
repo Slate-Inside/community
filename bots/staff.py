@@ -1,4 +1,4 @@
-"""Raye Staff Tools & Support Tickets Matrix bot (@raye-staff:rayelinux.com).
+"""Slate Staff Tools & Support Tickets Matrix bot (@slate-staff:slateos.invalid).
 
 Provides:
 - Support Tickets: !ticket [category] <subject>, !claim, !priority, !add, !remove, !close, !reopen, !tickets
@@ -122,7 +122,7 @@ class StaffBot:
         if self.public_room_ids:
             return self.public_room_ids
         public_aliases = (
-            "raye-linux", "rules", "welcome", "announcements", "release-notes",
+            "slateos", "rules", "welcome", "announcements", "release-notes",
             "videos", "general", "general-fr", "media",
             "show-your-desktop", "off-topic", "join-the-team", "help", "faq",
             "support", "bugs", "ideas", "game-optimization-requests", "gaming",
@@ -139,7 +139,7 @@ class StaffBot:
 
     async def refresh_rooms(self) -> None:
         key_aliases = (
-            "raye-linux", "welcome", "support", "tickets-space", "team-commands", "team-chat",
+            "slateos", "welcome", "support", "tickets-space", "team-commands", "team-chat",
             "moderation", "server-logs", "bot-actions", "ticket-logs",
             "announcements", "release-notes",
         )
@@ -155,7 +155,7 @@ class StaffBot:
 
     async def _caller_power(self, room_id: str, sender: str) -> int:
         best = 0
-        for check_room in {room_id, self.room_ids.get("raye-linux"), self.room_ids.get("team-commands")}:
+        for check_room in {room_id, self.room_ids.get("slateos"), self.room_ids.get("team-commands")}:
             if not check_room:
                 continue
             levels = await self.client.get_state(check_room, "m.room.power_levels")
@@ -231,7 +231,7 @@ class StaffBot:
         if not parts:
             await self.client.send_message(
                 room_id,
-                "Usage: `!ticket [help|bug|appeal|press|team] <short subject>`\nExample: `!ticket help Can't sign into my Raye Account`",
+                "Usage: `!ticket [help|bug|appeal|press|team] <short subject>`\nExample: `!ticket help Can't sign into my Slate Account`",
                 reply_to=event_id,
             )
             return
@@ -295,8 +295,8 @@ class StaffBot:
             f"- **Category:** `{category}`\n"
             f"- **Opened by:** `{sender}`\n"
             f"- **Priority:** `normal`\n\n"
-            "Describe your issue in detail (steps, Raye version, screenshots — never share passwords or tokens). "
-            "A Raye Team member or moderator will join shortly.\n\n"
+            "Describe your issue in detail (steps, Slate version, screenshots — never share passwords or tokens). "
+            "A Slate Team member or moderator will join shortly.\n\n"
             "**Commands:** `!close [reason]` to close this ticket · Staff: `!claim`, `!priority low|normal|high|urgent`, `!add @user`, `!remove @user`."
         )
         await self.client.send_message(ticket_room_id, welcome, msgtype="m.notice")
@@ -312,7 +312,7 @@ class StaffBot:
 
     async def cmd_claim(self, room_id: str, sender: str, power: int) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can claim tickets.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can claim tickets.")
             return
         ticket = self.store.get_ticket_by_room(room_id)
         if not ticket:
@@ -330,7 +330,7 @@ class StaffBot:
 
     async def cmd_priority(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can set ticket priority.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can set ticket priority.")
             return
         ticket = self.store.get_ticket_by_room(room_id)
         if not ticket:
@@ -351,7 +351,7 @@ class StaffBot:
 
     async def cmd_ticket_member(self, room_id: str, sender: str, power: int, args: str, add: bool) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can manage ticket participants.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can manage ticket participants.")
             return
         ticket = self.store.get_ticket_by_room(room_id)
         if not ticket:
@@ -424,7 +424,7 @@ class StaffBot:
 
     async def cmd_reopen(self, room_id: str, sender: str, power: int) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can reopen tickets.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can reopen tickets.")
             return
         ticket = self.store.get_ticket_by_room(room_id)
         if not ticket:
@@ -445,7 +445,7 @@ class StaffBot:
 
     async def cmd_tickets(self, room_id: str, power: int) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can list all tickets.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can list all tickets.")
             return
         open_tickets = self.store.list_tickets("open")
         if not open_tickets:
@@ -464,7 +464,7 @@ class StaffBot:
 
     async def cmd_warn(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can warn members.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can warn members.")
             return
         parts = args.strip().split(None, 1)
         if len(parts) < 2:
@@ -484,7 +484,7 @@ class StaffBot:
 
     async def cmd_warnings(self, room_id: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can view warnings.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can view warnings.")
             return
         target = normalize_mxid(args, self.client.domain)
         if not target:
@@ -501,7 +501,7 @@ class StaffBot:
 
     async def cmd_mute(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can mute members.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can mute members.")
             return
         parts = args.strip().split(None, 2)
         if len(parts) < 2:
@@ -530,7 +530,7 @@ class StaffBot:
 
     async def cmd_unmute(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can unmute members.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can unmute members.")
             return
         target = normalize_mxid(args, self.client.domain)
         if not target:
@@ -545,7 +545,7 @@ class StaffBot:
 
     async def cmd_kick(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can kick members.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can kick members.")
             return
         parts = args.strip().split(None, 1)
         if not parts:
@@ -573,7 +573,7 @@ class StaffBot:
 
     async def cmd_ban(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can ban members.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can ban members.")
             return
         parts = args.strip().split()
         if not parts:
@@ -594,9 +594,9 @@ class StaffBot:
             until_txt = f"until {fmt_ts(expires_at)}"
         else:
             if power < 75:
-                await self.client.send_message(room_id, "Moderators must specify a duration (e.g. `1d` or `7d`). Permanent bans require Raye Team.")
+                await self.client.send_message(room_id, "Moderators must specify a duration (e.g. `1d` or `7d`). Permanent bans require Slate Team.")
                 return
-            reason = " ".join(parts[1:]).strip()[:400] or "Banned from Raye Community"
+            reason = " ".join(parts[1:]).strip()[:400] or "Banned from Slate Community"
             until_txt = "permanently"
 
         banned = 0
@@ -613,7 +613,7 @@ class StaffBot:
 
     async def cmd_unban(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can unban members.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can unban members.")
             return
         target = normalize_mxid(args, self.client.domain)
         if not target:
@@ -634,7 +634,7 @@ class StaffBot:
 
     async def cmd_purge(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can purge messages.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can purge messages.")
             return
         try:
             count = int(args.strip())
@@ -664,7 +664,7 @@ class StaffBot:
 
     async def cmd_lock(self, room_id: str, sender: str, power: int, locked: bool, reason: str = "") -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can lock or unlock rooms.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can lock or unlock rooms.")
             return
         levels = await self.client.get_state(room_id, "m.room.power_levels")
         if not isinstance(levels, dict):
@@ -680,7 +680,7 @@ class StaffBot:
 
     async def cmd_announce(self, room_id: str, sender: str, power: int, args: str) -> None:
         if power < 75:
-            await self.client.send_message(room_id, "Only Raye Team can publish official announcements.")
+            await self.client.send_message(room_id, "Only Slate Team can publish official announcements.")
             return
         parts = args.strip().split(None, 1)
         if len(parts) < 2:
@@ -697,7 +697,7 @@ class StaffBot:
 
     async def cmd_whois(self, room_id: str, power: int, args: str) -> None:
         if power < 50:
-            await self.client.send_message(room_id, "Only moderators and Raye Team can run `!whois`.")
+            await self.client.send_message(room_id, "Only moderators and Slate Team can run `!whois`.")
             return
         target = normalize_mxid(args, self.client.domain)
         if not target:
@@ -721,7 +721,7 @@ class StaffBot:
         await self.client.send_message(room_id, "\n".join(lines), msgtype="m.notice")
 
     async def cmd_stats(self, room_id: str) -> None:
-        space_rid = self.room_ids.get("raye-linux")
+        space_rid = self.room_ids.get("slateos")
         members_count = 0
         if space_rid:
             try:
@@ -732,19 +732,19 @@ class StaffBot:
         pub_rooms = len(await self._discover_public_rooms())
         await self.client.send_message(
             room_id,
-            f"### Raye Community Stats\n- **Members in `#raye-linux`:** {members_count}\n"
+            f"### Slate Community Stats\n- **Members in `#slateos`:** {members_count}\n"
             f"- **Public rooms:** {pub_rooms}\n- **Open support tickets:** {open_tickets}",
             msgtype="m.notice",
         )
 
     async def cmd_sync_roles(self, room_id: str, sender: str, power: int) -> None:
         if power < 75:
-            await self.client.send_message(room_id, "Only Raye Team can trigger `!sync-roles`.")
+            await self.client.send_message(room_id, "Only Slate Team can trigger `!sync-roles`.")
             return
         if not self.rooms_script or not self.rooms_script.exists() or not self.admin_token:
             await self.client.send_message(room_id, "Role sync script or admin token is not configured on this bot.")
             return
-        env = dict(os.environ, RAYE_MATRIX_ADMIN_TOKEN=self.admin_token)
+        env = dict(os.environ, SLATE_MATRIX_ADMIN_TOKEN=self.admin_token)
         proc = await asyncio.create_subprocess_exec(
             "python3", str(self.rooms_script), "sync",
             "--homeserver", self.client.homeserver,
@@ -753,7 +753,7 @@ class StaffBot:
         )
         _, stderr = await proc.communicate()
         if proc.returncode == 0:
-            await self.client.send_message(room_id, "✅ Matrix roles and private rooms synchronized with Raye Account.", msgtype="m.notice")
+            await self.client.send_message(room_id, "✅ Matrix roles and private rooms synchronized with Slate Account.", msgtype="m.notice")
             await self._log_to("bot-actions", f"`{sender}` ran `!sync-roles` (ok).")
         else:
             err = stderr.decode("utf-8", errors="replace").strip()[:300]
@@ -761,12 +761,12 @@ class StaffBot:
 
     async def cmd_help(self, room_id: str, power: int) -> None:
         lines = [
-            "### Raye Community Bot Commands",
+            "### Slate Community Bot Commands",
             "",
             "**Everyone:**",
             "- `!ticket [help|bug|appeal|press|team] <subject>` — Open a private support ticket",
             "- `!close [reason]` — Close your current support ticket",
-            "- `!stats` — Show Raye Community statistics",
+            "- `!stats` — Show Slate Community statistics",
         ]
         if power >= 50:
             lines.extend([
@@ -781,7 +781,7 @@ class StaffBot:
         if power >= 75:
             lines.extend([
                 "",
-                "**Raye Team:**",
+                "**Slate Team:**",
                 "- `!announce <#room> <message>` · `!sync-roles`",
             ])
         await self.client.send_message(room_id, "\n".join(lines), msgtype="m.notice")
@@ -822,7 +822,7 @@ class StaffBot:
         if is_initial:
             return
 
-        space_rid = self.room_ids.get("raye-linux")
+        space_rid = self.room_ids.get("slateos")
         for room_id, rdata in (rooms.get("join") or {}).items():
             for event in (rdata.get("timeline") or {}).get("events") or []:
                 etype = event.get("type")
@@ -838,13 +838,13 @@ class StaffBot:
         if self._propagating_roles:
             return
         sender = event.get("sender", "")
-        if not sender or sender == self.client.user_id or sender.startswith("@provisioner:") or sender.startswith("@raye-admin:"):
+        if not sender or sender == self.client.user_id or sender.startswith("@provisioner:") or sender.startswith("@slate-admin:"):
             return
         new_users = dict((event.get("content") or {}).get("users") or {})
         old_users = dict(((event.get("unsigned") or {}).get("prev_content") or {}).get("users") or {})
         changed: list[tuple[str, int | None]] = []
         for uid in set(new_users) | set(old_users):
-            if uid == self.client.user_id or uid.startswith("@provisioner:") or uid.startswith("@raye-admin:") or uid.startswith("@raye-assistant:"):
+            if uid == self.client.user_id or uid.startswith("@provisioner:") or uid.startswith("@slate-admin:") or uid.startswith("@slate-assistant:"):
                 continue
             old_pl = old_users.get(uid)
             new_pl = new_users.get(uid)
@@ -936,7 +936,7 @@ class StaffBot:
 
     async def _check_automod(self, room_id: str, sender: str, body: str, event_id: str) -> bool:
         """Return True if Auto-Mod intervened and the message should be ignored."""
-        if not event_id or sender.startswith("@raye-assistant:") or sender.startswith("@provisioner:"):
+        if not event_id or sender.startswith("@slate-assistant:") or sender.startswith("@provisioner:"):
             return False
         power = await self._caller_power(room_id, sender)
         if power >= 50:
@@ -949,10 +949,10 @@ class StaffBot:
         if any(tok in low for tok in ("@room", "@everyone", "@here")):
             reason = "Unauthorized @everyone / @here mention"
 
-        # 2. Anti-external invite / phishing links (allow discord.gg/rayelinux)
+        # 2. Anti-external invite / phishing links (allow www.slateos.invalid/discord)
         if not reason:
             invite_match = re.search(r"(?:discord\.gg|discord\.com/invite|t\.me)/([a-z0-9_-]+)", low)
-            if invite_match and invite_match.group(1) != "rayelinux":
+            if invite_match and invite_match.group(1) != "slateos":
                 reason = "Unauthorized external invite link"
 
         # 3. Anti-flood (> 6 messages in 5 seconds)
@@ -994,18 +994,18 @@ class StaffBot:
             return
         if membership == "join":
             display = (event.get("content") or {}).get("displayname") or state_key.split(":")[0].lstrip("@")
-            await self._log_to("server-logs", f"➕ `{state_key}` joined Raye Community.")
-            if not state_key.startswith("@raye-staff:") and not state_key.startswith("@raye-assistant:") and not state_key.startswith("@provisioner:"):
+            await self._log_to("server-logs", f"➕ `{state_key}` joined Slate Community.")
+            if not state_key.startswith("@slate-staff:") and not state_key.startswith("@slate-assistant:") and not state_key.startswith("@provisioner:"):
                 await self._log_to(
                     "welcome",
-                    f"👋 Welcome **{display}** to Raye Community! Feel free to say hi in `#general` or `#general-fr`.",
+                    f"👋 Welcome **{display}** to Slate Community! Feel free to say hi in `#general` or `#general-fr`.",
                 )
         elif membership == "leave":
             if sender != state_key:
                 reason = (event.get("content") or {}).get("reason", "")
                 await self._log_to("server-logs", f"👢 `{state_key}` was kicked by `{sender}`" + (f": {reason}" if reason else "."))
             else:
-                await self._log_to("server-logs", f"➖ `{state_key}` left Raye Community.")
+                await self._log_to("server-logs", f"➖ `{state_key}` left Slate Community.")
         elif membership == "ban":
             reason = (event.get("content") or {}).get("reason", "")
             await self._log_to("server-logs", f"🔨 `{state_key}` was banned by `{sender}`" + (f": {reason}" if reason else "."))
@@ -1093,15 +1093,15 @@ def _read_secret(env_var: str, cred_name: str | None = None) -> str | None:
 
 async def run() -> None:
     import aiohttp
-    homeserver = os.environ.get("RAYE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
-    domain = os.environ.get("RAYE_MATRIX_DOMAIN", "rayelinux.com")
-    localpart = os.environ.get("RAYE_STAFF_LOCALPART", "raye-staff")
-    state_dir = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/raye-matrix-staff"))
-    access_token = _read_secret("RAYE_MATRIX_BOT_TOKEN", "matrix-staff-token")
-    jwt_seed = _read_secret("RAYE_COMMUNITY_MATRIX_SEED", "matrix-jwt-seed")
-    admin_token = _read_secret("RAYE_MATRIX_ADMIN_TOKEN", "matrix-admin-token")
-    rooms_script = Path(os.environ.get("RAYE_MATRIX_ROOMS_SCRIPT", "/opt/raye/community/tools/matrix-rooms.py"))
-    assistant_mxid = f"@{os.environ.get('RAYE_ASSISTANT_LOCALPART', 'raye-assistant')}:{domain}"
+    homeserver = os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
+    domain = os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid")
+    localpart = os.environ.get("SLATE_STAFF_LOCALPART", "slate-staff")
+    state_dir = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/slate-matrix-staff"))
+    access_token = _read_secret("SLATE_MATRIX_BOT_TOKEN", "matrix-staff-token")
+    jwt_seed = _read_secret("SLATE_COMMUNITY_MATRIX_SEED", "matrix-jwt-seed")
+    admin_token = _read_secret("SLATE_MATRIX_ADMIN_TOKEN", "matrix-admin-token")
+    rooms_script = Path(os.environ.get("SLATE_MATRIX_ROOMS_SCRIPT", "/opt/slate/community/tools/matrix-rooms.py"))
+    assistant_mxid = f"@{os.environ.get('SLATE_ASSISTANT_LOCALPART', 'slate-assistant')}:{domain}"
 
     store = BotStore(state_dir / "staff.db")
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60)) as session:
@@ -1115,9 +1115,9 @@ async def run() -> None:
                     cached = None
             if not cached:
                 if not jwt_seed:
-                    raise RuntimeError("Set RAYE_MATRIX_BOT_TOKEN or RAYE_COMMUNITY_MATRIX_SEED")
+                    raise RuntimeError("Set SLATE_MATRIX_BOT_TOKEN or SLATE_COMMUNITY_MATRIX_SEED")
                 client = await MatrixClient.login_with_jwt(
-                    homeserver, domain, jwt_seed, localpart, "Raye Staff Bot", session=session,
+                    homeserver, domain, jwt_seed, localpart, "Slate Staff Bot", session=session,
                 )
                 store.kv_set("access_token", client.access_token)
         else:
@@ -1125,10 +1125,10 @@ async def run() -> None:
             await client.whoami()
 
         try:
-            await client.set_displayname("Raye Staff")
+            await client.set_displayname("Slate Staff")
             logo_path = Path(__file__).resolve().parent.parent / "web" / "logo.png"
             if logo_path.is_file():
-                mxc = await client.upload_media(logo_path.read_bytes(), "image/png", "raye-logo.png")
+                mxc = await client.upload_media(logo_path.read_bytes(), "image/png", "slate-logo.png")
                 await client.set_avatar_url(mxc)
             await client.set_presence("online", "Tickets (!ticket) & Staff Tools (!help)")
         except Exception as exc:
@@ -1142,7 +1142,7 @@ async def run() -> None:
             admin_token=admin_token,
         )
         await bot.refresh_rooms()
-        LOG.info("Raye Staff Matrix bot ready as %s", client.user_id)
+        LOG.info("Slate Staff Matrix bot ready as %s", client.user_id)
 
         async def timer_worker() -> None:
             role_sync_ticks = 0
@@ -1162,7 +1162,7 @@ async def run() -> None:
                                 "python3", "-E", "-s", "-B", str(rooms_script),
                                 "sync", "--homeserver", homeserver, "--domain", domain,
                             ],
-                            env={**os.environ, "RAYE_MATRIX_ADMIN_TOKEN": admin_token},
+                            env={**os.environ, "SLATE_MATRIX_ADMIN_TOKEN": admin_token},
                             capture_output=True,
                             timeout=45,
                             check=False,

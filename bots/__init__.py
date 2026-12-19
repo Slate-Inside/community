@@ -1,1 +1,1 @@
-"""Raye Community Matrix bots: Raye Assistant and Staff/Tickets tools."""
+"""Slate Community Matrix bots: Slate Assistant and Staff/Tickets tools."""

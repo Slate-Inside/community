@@ -1,0 +1,28 @@
+[Unit]
+Description=Slate Community Matrix Staff & Tickets bot (@slate-staff)
+After=network-online.target tuwunel.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=slate-matrix-staff
+StateDirectoryMode=0700
+WorkingDirectory=/opt/slate/community
+Environment=SLATE_MATRIX_HOMESERVER=http://127.0.0.1:8008
+Environment=SLATE_MATRIX_DOMAIN=slateos.invalid
+Environment=SLATE_MATRIX_ROOMS_SCRIPT=/opt/slate/community/tools/matrix-rooms.py
+EnvironmentFile=-/etc/slate-community/staff-bot.env
+LoadCredential=matrix-jwt-seed:/etc/slate-community/matrix-jwt-seed
+LoadCredential=matrix-admin-token:/etc/slate-community/matrix-admin-token
+ExecStart=/usr/bin/python3 -E -s -B -m bots.staff
+Restart=on-failure
+RestartSec=10s
+MemoryMax=256M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

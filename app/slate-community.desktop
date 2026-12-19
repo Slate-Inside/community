@@ -1,15 +1,15 @@
 [Desktop Entry]
 Type=Application
-Name=Raye Community
-Name[fr]=Raye Community
+Name=Slate Community
+Name[fr]=Slate Community
 GenericName=Chat
 GenericName[fr]=Discussion
-Comment=Chat with other Raye users, with your Raye account
-Comment[fr]=Discuter avec les autres utilisateurs de Raye, avec votre compte Raye
+Comment=Chat with other Slate users, with your Slate account
+Comment[fr]=Discuter avec les autres utilisateurs de Slate, avec votre compte Slate
 Keywords=chat;community;friends;help;forum;
 Keywords[fr]=discussion;communauté;amis;aide;forum;
-Exec=raye-community-window
-Icon=raye-community
+Exec=slate-community-window
+Icon=slate-community
 Terminal=false
 Categories=Network;Chat;InstantMessaging;
 StartupNotify=true

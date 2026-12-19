@@ -14,26 +14,26 @@
 #include <qtwebenginequickglobal.h>
 
 namespace {
-constexpr auto service = "com.rayelinux.Community";
-constexpr auto objectPath = "/com/rayelinux/Community";
+constexpr auto service = "com.slateos.Community";
+constexpr auto objectPath = "/com/slateos/Community";
 constexpr auto notifications = "org.freedesktop.Notifications";
 constexpr auto notificationsPath = "/org/freedesktop/Notifications";
-constexpr auto pingSoundPath = "/usr/share/raye-community/ping.wav";
+constexpr auto pingSoundPath = "/usr/share/slate-community/ping.wav";
 }
 
 class Desktop : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "com.rayelinux.Community")
+    Q_CLASSINFO("D-Bus Interface", "com.slateos.Community")
 
 public:
     Desktop()
-        : tray(QIcon::fromTheme("raye-community")),
+        : tray(QIcon::fromTheme("slate-community")),
           notifier(notifications, notificationsPath, notifications, QDBusConnection::sessionBus())
     {
-        menu.addAction(tr("Open Raye Community"), this, &Desktop::Activate);
+        menu.addAction(tr("Open Slate Community"), this, &Desktop::Activate);
         menu.addAction(tr("Quit"), qApp, &QApplication::quit);
-        tray.setToolTip(tr("Raye Community"));
+        tray.setToolTip(tr("Slate Community"));
         tray.setContextMenu(&menu);
         tray.show();
         connect(&tray, &QSystemTrayIcon::activated, this, [this](auto reason) {
@@ -73,7 +73,7 @@ public:
         if (!notifier.isValid())
             return 0;
         QVariantMap hints{
-            {"desktop-entry", "raye-community"},
+            {"desktop-entry", "slate-community"},
             {"category", "im.received"},
             {"urgency", QVariant::fromValue<uchar>(1)},
         };
@@ -81,7 +81,7 @@ public:
             hints.insert("sound-file", QString::fromLatin1(pingSoundPath));
         const QStringList actions{"default", tr("Open")};
         const QDBusReply<uint> reply = notifier.call(
-            "Notify", "Raye Community", uint(0), "raye-community",
+            "Notify", "Slate Community", uint(0), "slate-community",
             title.toHtmlEscaped(), body.toHtmlEscaped(), actions, hints, 7000);
         return reply.isValid() ? reply.value() : 0;
     }
@@ -119,8 +119,8 @@ int main(int argc, char *argv[])
 {
     QtWebEngineQuick::initialize();
     QApplication app(argc, argv);
-    app.setApplicationName("raye-community");
-    app.setDesktopFileName("raye-community");
+    app.setApplicationName("slate-community");
+    app.setDesktopFileName("slate-community");
     app.setQuitOnLastWindowClosed(false);
 
     auto bus = QDBusConnection::sessionBus();
@@ -137,7 +137,7 @@ int main(int argc, char *argv[])
     bus.registerObject(objectPath, &desktop, QDBusConnection::ExportScriptableSlots);
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("desktop", &desktop);
-    engine.load(QUrl::fromLocalFile("/usr/share/raye-community/raye-community.qml"));
+    engine.load(QUrl::fromLocalFile("/usr/share/slate-community/slate-community.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;
     return app.exec();

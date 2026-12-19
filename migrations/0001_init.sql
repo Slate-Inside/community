@@ -1,4 +1,4 @@
--- Raye Community, first schema. The person is the Raye account: this server
+-- Slate Community, first schema. The person is the Slate account: this server
 -- keeps only what the chat needs (the id, the display name the account gave
 -- at the last sign-in, a role), never an email or a password.
 
@@ -43,10 +43,10 @@ CREATE TABLE channels (
 );
 
 INSERT INTO channels (slug, name, topic, position, read_only) VALUES
-    ('announcements', 'announcements', 'News from the Raye Team.', 0, true),
+    ('announcements', 'announcements', 'News from the Slate Team.', 0, true),
     ('general', 'general', 'Talk about anything, in any language.', 1, false),
-    ('help', 'help', 'Ask for help with Raye Linux.', 2, false),
-    ('gaming', 'gaming', 'Games and Windows apps on Raye.', 3, false);
+    ('help', 'help', 'Ask for help with SlateOS.', 2, false),
+    ('gaming', 'gaming', 'Games and Windows apps on Slate.', 3, false);
 
 CREATE TABLE messages (
     id          bigserial PRIMARY KEY,

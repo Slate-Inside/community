@@ -1,6 +1,6 @@
 "use strict";
 
-const homeserver = "https://community.rayelinux.com";
+const homeserver = "https://community.slateos.invalid";
 const button = document.querySelector("#sign-in");
 const statusLine = document.querySelector("#status");
 const lang = (typeof navigator !== "undefined" && navigator.language) || "en";
@@ -11,14 +11,14 @@ const store = typeof sessionStorage !== "undefined"
   : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 
 const L = {
-  prompt: FR ? "Connectez-vous avec votre compte Raye." : "Sign in with your Raye account.",
-  btn: FR ? "Se connecter avec Raye" : "Sign in with Raye",
-  signingIn: FR ? "Connexion à Raye Community…" : "Signing in to Raye Community…",
-  syncingProfile: FR ? "Synchronisation de votre profil Raye…" : "Syncing your Raye profile…",
+  prompt: FR ? "Connectez-vous avec votre compte Slate." : "Sign in with your Slate account.",
+  btn: FR ? "Se connecter avec Slate" : "Sign in with Slate",
+  signingIn: FR ? "Connexion à Slate Community…" : "Signing in to Slate Community…",
+  syncingProfile: FR ? "Synchronisation de votre profil Slate…" : "Syncing your Slate profile…",
   joiningRooms: FR ? "Ouverture des salons…" : "Joining community channels…",
-  unavailable: FR ? "La connexion à Raye Community est indisponible." : "Raye Community sign-in is unavailable.",
-  failed: FR ? "Impossible de se connecter à Raye Community. Veuillez réessayer." : "Could not sign in to Raye Community. Please try again.",
-  banned: FR ? "Votre compte est suspendu sur Raye Community." : "Your account is currently suspended from Raye Community.",
+  unavailable: FR ? "La connexion à Slate Community est indisponible." : "Slate Community sign-in is unavailable.",
+  failed: FR ? "Impossible de se connecter à Slate Community. Veuillez réessayer." : "Could not sign in to Slate Community. Please try again.",
+  banned: FR ? "Votre compte est suspendu sur Slate Community." : "Your account is currently suspended from Slate Community.",
 };
 
 if (button) button.textContent = L.btn;
@@ -48,31 +48,31 @@ function requestDesktopTicket(state) {
       if (done) return;
       done = true;
       clearTimeout(timer);
-      if (typeof window !== "undefined") delete window.__rayeDesktopTicket;
+      if (typeof window !== "undefined") delete window.__slateDesktopTicket;
       resolve(typeof ticket === "string" && ticket ? ticket : null);
     };
     const timer = setTimeout(() => finish(null), 5000);
-    if (typeof window !== "undefined") window.__rayeDesktopTicket = finish;
-    location.href = "raye-community-auth://ticket?state=" + encodeURIComponent(state);
+    if (typeof window !== "undefined") window.__slateDesktopTicket = finish;
+    location.href = "slate-community-auth://ticket?state=" + encodeURIComponent(state);
   });
 }
 
 button.onclick = () => {
-  store.removeItem("raye_community_signed_out");
-  store.removeItem("raye_matrix_silent_tried");
-  store.setItem("raye_matrix_signin", "1");
+  store.removeItem("slate_community_signed_out");
+  store.removeItem("slate_matrix_silent_tried");
+  store.setItem("slate_matrix_signin", "1");
   location.assign("/auth/start");
 };
 
-async function syncProfileFromRayeAccount(session, account, grant) {
-  const key = "raye_matrix_avatar_etag:" + session.user_id;
+async function syncProfileFromSlateAccount(session, account, grant) {
+  const key = "slate_matrix_avatar_etag:" + session.user_id;
   const previous = localStorage.getItem(key) || null;
   try {
     const res = await json("/api/matrix/sync-profile", "POST", {
       matrix_token: session.access_token,
       previous_avatar_etag: previous,
     }, {
-      "x-raye-csrf": account.csrf,
+      "x-slate-csrf": account.csrf,
     });
     if (res && res.avatar_etag) {
       localStorage.setItem(key, res.avatar_etag);
@@ -101,16 +101,16 @@ async function completeSignIn() {
       button.disabled = false;
       return;
     }
-    const grant = await json("/api/matrix/token", "POST", {}, { "x-raye-csrf": account.csrf });
+    const grant = await json("/api/matrix/token", "POST", {}, { "x-slate-csrf": account.csrf });
     const session = await json("/_matrix/client/v3/login", "POST", {
       type: "org.matrix.login.jwt",
       token: grant.token,
-      initial_device_display_name: ua.includes("RayeCommunityDesktop")
-        ? "Raye Community Desktop"
-        : "Raye Community Web",
+      initial_device_display_name: ua.includes("SlateCommunityDesktop")
+        ? "Slate Community Desktop"
+        : "Slate Community Web",
     });
     statusLine.textContent = L.syncingProfile;
-    await syncProfileFromRayeAccount(session, account, grant);
+    await syncProfileFromSlateAccount(session, account, grant);
 
     if (Array.isArray(grant.rooms) && grant.rooms.length) {
       statusLine.textContent = L.joiningRooms;
@@ -148,9 +148,9 @@ async function completeSignIn() {
       }
     }
 
-    // Store Raye role & badges metadata locally for client UI hints.
+    // Store Slate role & badges metadata locally for client UI hints.
     try {
-      localStorage.setItem("raye_community_profile", JSON.stringify({
+      localStorage.setItem("slate_community_profile", JSON.stringify({
         user_id: session.user_id,
         display_name: grant.display_name,
         role: grant.role || "member",
@@ -163,12 +163,12 @@ async function completeSignIn() {
     localStorage.setItem("cinny_device_id", session.device_id);
     localStorage.setItem("cinny_user_id", session.user_id);
     localStorage.setItem("cinny_hs_base_url", homeserver);
-    store.removeItem("raye_community_signed_out");
-    store.removeItem("raye_matrix_silent_tried");
+    store.removeItem("slate_community_signed_out");
+    store.removeItem("slate_matrix_silent_tried");
     const domain = session.user_id.slice(session.user_id.indexOf(":") + 1);
-    const spaceAlias = encodeURIComponent("#raye-linux:" + domain);
+    const spaceAlias = encodeURIComponent("#slateos:" + domain);
     const generalAlias = encodeURIComponent("#general:" + domain);
-    const savedChannel = localStorage.getItem("raye_last_channel:" + session.user_id);
+    const savedChannel = localStorage.getItem("slate_last_channel:" + session.user_id);
     const targetHash = savedChannel && savedChannel.startsWith("#/") ? savedChannel : "#/" + spaceAlias + "/" + generalAlias;
     location.replace("/cinny/" + targetHash);
   } catch (error) {
@@ -180,7 +180,7 @@ async function completeSignIn() {
 async function boot() {
   const qs = new URLSearchParams(location.search);
   if (qs.has("signedout")) {
-    store.setItem("raye_community_signed_out", "1");
+    store.setItem("slate_community_signed_out", "1");
     history.replaceState(null, "", "/matrix-sign-in");
     return;
   }
@@ -188,11 +188,11 @@ async function boot() {
     await completeSignIn();
     return;
   }
-  if (store.getItem("raye_community_signed_out") === "1") {
+  if (store.getItem("slate_community_signed_out") === "1") {
     return;
   }
 
-  // 1. Already signed into community.rayelinux.com? Go straight into Matrix.
+  // 1. Already signed into community.slateos.invalid? Go straight into Matrix.
   try {
     const me = await json("/api/me");
     if (me && !me.banned) {
@@ -201,8 +201,8 @@ async function boot() {
     }
   } catch { /* 401: not signed in yet */ }
 
-  // 2. Raye Linux Desktop app: silently exchange a Raye Account D-Bus ticket.
-  if (ua.includes("RayeCommunityDesktop")) {
+  // 2. SlateOS Desktop app: silently exchange a Slate Account D-Bus ticket.
+  if (ua.includes("SlateCommunityDesktop")) {
     button.disabled = true;
     statusLine.textContent = L.signingIn;
     try {
@@ -218,16 +218,16 @@ async function boot() {
     statusLine.textContent = L.prompt;
   }
 
-  // 3. Browser silent SSO: check account.rayelinux.com without prompting for credentials.
+  // 3. Browser silent SSO: check account.slateos.invalid without prompting for credentials.
   if (qs.get("silent") === "1") {
     history.replaceState(null, "", "/matrix-sign-in");
     return;
   }
-  if (store.getItem("raye_matrix_silent_tried") === "1") {
+  if (store.getItem("slate_matrix_silent_tried") === "1") {
     return;
   }
-  store.setItem("raye_matrix_silent_tried", "1");
-  store.setItem("raye_matrix_signin", "1");
+  store.setItem("slate_matrix_silent_tried", "1");
+  store.setItem("slate_matrix_signin", "1");
   location.assign("/auth/start?silent=1");
 }
 

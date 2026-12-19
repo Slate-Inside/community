@@ -1,6 +1,6 @@
-//! Sign-in to the Matrix server with the Raye account: a signed-in member
+//! Sign-in to the Matrix server with the Slate account: a signed-in member
 //! gets a JWT the homeserver accepts (`org.matrix.login.jwt`, EdDSA).
-//! Audience `raye-matrix`, issuer `raye-community`, two minutes of life.
+//! Audience `slate-matrix`, issuer `slate-community`, two minutes of life.
 
 use axum::extract::State;
 use axum::Json;
@@ -19,15 +19,15 @@ use crate::ratelimit;
 use crate::error::{Error, Result};
 use crate::Shared;
 
-pub const AUDIENCE: &str = "raye-matrix";
-pub const ISSUER: &str = "raye-community";
+pub const AUDIENCE: &str = "slate-matrix";
+pub const ISSUER: &str = "slate-community";
 const LIFE_SECS: i64 = 120;
 const MAX_LEN: usize = 32;
-const PREFIX: &str = "raye-";
+const PREFIX: &str = "slate-";
 
 // Every new member is offered these rooms. Include only public rooms.
 const WELCOME_ROOMS: &[&str] = &[
-    "raye-linux",
+    "slateos",
     "rules",
     "welcome",
     "announcements",
@@ -245,7 +245,7 @@ async fn curl_request(
     .map_err(|e| format!("join curl: {e}"))?
 }
 
-/// Server-side profile sync: pushes the signed-in member's verified Raye Account
+/// Server-side profile sync: pushes the signed-in member's verified Slate Account
 /// display name and avatar directly to the loopback homeserver so external clients
 /// can be locked out of editing profiles directly.
 pub async fn sync_profile(
@@ -316,9 +316,9 @@ pub async fn sync_profile(
         tokio::task::spawn_blocking(move || {
             let mut cmd = Command::new("python3");
             cmd.args(["-E", "-s", "-B", &script, "sync", "--homeserver", &hs_bg, "--domain", &dom_bg, "--user", &lp_bg])
-                .env("RAYE_MATRIX_ADMIN_TOKEN", admin_tok);
+                .env("SLATE_MATRIX_ADMIN_TOKEN", admin_tok);
             if !db_bg.is_empty() {
-                cmd.env("RAYE_MATRIX_DATABASE_URL", db_bg);
+                cmd.env("SLATE_MATRIX_DATABASE_URL", db_bg);
             }
             let _ = cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
         });
@@ -347,13 +347,13 @@ pub struct CommunityStats {
     url: String,
 }
 
-/// Public community counters for rayelinux.com (replaces Discord invite stats).
+/// Public community counters for slateos.invalid (replaces Discord invite stats).
 pub async fn stats(State(app): State<Shared>) -> Result<Json<CommunityStats>> {
     let (members,): (i64,) = sqlx::query_as("SELECT count(*) FROM members").fetch_one(&app.db).await?;
     let (matrix_members,): (i64,) = sqlx::query_as("SELECT count(*) FROM matrix_users").fetch_one(&app.db).await?;
     Ok(Json(CommunityStats {
         ok: true,
-        name: "Raye Linux",
+        name: "SlateOS",
         members: members.max(matrix_members),
         matrix_members,
         url: app.config.base_url.clone(),
@@ -389,9 +389,9 @@ mod tests {
     #[test]
     fn a_name_becomes_a_matrix_localpart() {
         let id = Uuid::nil();
-        assert_eq!(base_localpart("Techoraye", id), "raye-techoraye");
-        assert_eq!(base_localpart("  Élise B. ", id), "raye-liseb");
-        assert_eq!(base_localpart("!!", id), "raye-u00000000");
+        assert_eq!(base_localpart("Techoraye", id), "slate-techoraye");
+        assert_eq!(base_localpart("  Élise B. ", id), "slate-liseb");
+        assert_eq!(base_localpart("!!", id), "slate-u00000000");
         assert_eq!(base_localpart(&"a".repeat(80), id).len(), MAX_LEN + PREFIX.len());
     }
 

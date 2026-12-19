@@ -44,7 +44,7 @@ pub fn message(raw: &str) -> Option<String> {
 pub fn name(raw: &str) -> String {
     let s: String = clean(raw, false).chars().take(NAME_MAX).collect();
     if s.is_empty() {
-        "Raye user".into()
+        "Slate user".into()
     } else {
         s
     }
@@ -82,6 +82,6 @@ mod tests {
     fn names_are_one_line_and_bounded() {
         assert_eq!(name("Ana\nTremblay"), "Ana Tremblay");
         assert_eq!(name(&"x".repeat(200)).chars().count(), NAME_MAX);
-        assert_eq!(name("\u{202E}"), "Raye user");
+        assert_eq!(name("\u{202E}"), "Slate user");
     }
 }

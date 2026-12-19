@@ -190,7 +190,7 @@ async fn mx_req(
 
 async fn require_server_admin(app: &Shared, v: &crate::auth::Viewer) -> Result<String> {
     let is_account_admin = v.role == Role::Staff
-        || v.badges.iter().any(|b| b == "admin" || b == "raye-team");
+        || v.badges.iter().any(|b| b == "admin" || b == "slate-team");
     let is_db_admin: bool = sqlx::query_scalar(
         "SELECT EXISTS(
             SELECT 1 FROM member_roles mr
@@ -236,10 +236,10 @@ async fn load_roles(app: &Shared) -> Result<Vec<ServerRole>> {
 
 fn build_tags_json(roles: &[ServerRole]) -> Value {
     let mut map = serde_json::Map::new();
-    // Owner PL 100 always maps to Raye Team
+    // Owner PL 100 always maps to Slate Team
     map.insert(
         "100".to_owned(),
-        json!({ "name": "Raye Team", "color": "#7b3cff" }),
+        json!({ "name": "Slate Team", "color": "#666b77" }),
     );
     for r in roles {
         if r.power_level == 100 {
@@ -308,8 +308,8 @@ async fn push_tags_all_rooms(hs: &str, token: &str, roles: &[ServerRole]) {
 
 fn infer_legacy_role_ids(role: &str, badges: &[String]) -> Vec<String> {
     let mut ids = Vec::new();
-    if role == "staff" || badges.iter().any(|b| b == "raye-team") {
-        ids.push("raye-team".to_owned());
+    if role == "staff" || badges.iter().any(|b| b == "slate-team") {
+        ids.push("slate-team".to_owned());
     }
     if role == "admin" || badges.iter().any(|b| b == "admin") {
         ids.push("admin".to_owned());
@@ -337,7 +337,7 @@ fn infer_legacy_role_ids(role: &str, badges: &[String]) -> Vec<String> {
 
 fn compute_effective_pl(role_ids: &[String], role_pl_map: &HashMap<String, i32>, localpart: Option<&str>) -> i32 {
     if let Some(lp) = localpart {
-        if lp.eq_ignore_ascii_case("raye-techoraye") || lp.eq_ignore_ascii_case("techoraye") {
+        if lp.eq_ignore_ascii_case("slate-slateadmin") || lp.eq_ignore_ascii_case("slateadmin") {
             return 100;
         }
     }
@@ -521,7 +521,7 @@ pub async fn create_role(
     let color = if req.color.starts_with('#') && (req.color.len() == 4 || req.color.len() == 7) {
         req.color.clone()
     } else {
-        "#8d55ff".to_owned()
+        "#747a87".to_owned()
     };
     let perms = if req.permissions.is_object() { req.permissions } else { json!({"send_messages": true}) };
 
@@ -568,7 +568,7 @@ pub async fn update_role(
     let color = if req.color.starts_with('#') && (req.color.len() == 4 || req.color.len() == 7) {
         req.color.clone()
     } else {
-        "#8d55ff".to_owned()
+        "#747a87".to_owned()
     };
     let perms = if req.permissions.is_object() { req.permissions } else { json!({}) };
 
@@ -654,7 +654,7 @@ pub async fn set_member_roles(
     // Keep legacy members.badges synced for compatibility with matrix-rooms.py
     let legacy_badges: Vec<String> = clean_ids
         .iter()
-        .filter(|r| matches!(r.as_str(), "raye-team" | "admin" | "moderator" | "developer" | "translator" | "designer" | "contributor" | "beta-tester" | "og-tester"))
+        .filter(|r| matches!(r.as_str(), "slate-team" | "admin" | "moderator" | "developer" | "translator" | "designer" | "contributor" | "beta-tester" | "og-tester"))
         .cloned()
         .collect();
     sqlx::query("UPDATE members SET badges = $2 WHERE account_id = $1")
@@ -774,12 +774,12 @@ pub async fn create_category(
     .map_err(|_| Error::Bad("create_category_failed"))?;
 
     let room_id = created.get("room_id").and_then(Value::as_str).unwrap_or("").to_owned();
-    // Attach under #raye-linux root space
+    // Attach under #slateos root space
     if let Ok(root) = mx_req(
         hs,
         &token,
         "GET",
-        &format!("/_matrix/client/v3/directory/room/{}", pct(&format!("#raye-linux:{domain}"))),
+        &format!("/_matrix/client/v3/directory/room/{}", pct(&format!("#slateos:{domain}"))),
         None,
     )
     .await
@@ -857,7 +857,7 @@ pub async fn create_channel(
         .await;
     }
 
-    // Attach to category (or root #raye-linux space)
+    // Attach to category (or root #slateos space)
     let parent_id = if let Some(cid) = req.category_id.filter(|s| !s.is_empty()) {
         Some(cid)
     } else {
@@ -865,7 +865,7 @@ pub async fn create_channel(
             hs,
             &token,
             "GET",
-            &format!("/_matrix/client/v3/directory/room/{}", pct(&format!("#raye-linux:{domain}"))),
+            &format!("/_matrix/client/v3/directory/room/{}", pct(&format!("#slateos:{domain}"))),
             None,
         )
         .await
@@ -885,7 +885,7 @@ pub async fn create_channel(
     }
 
     // Invite staff & assistant bots so moderation/role-sync works immediately
-    for bot in [format!("@raye-staff:{domain}"), format!("@raye-assistant:{domain}")] {
+    for bot in [format!("@slate-staff:{domain}"), format!("@slate-assistant:{domain}")] {
         let _ = mx_req(hs, &token, "POST", &format!("/_matrix/client/v3/rooms/{}/invite", pct(&room_id)), Some(json!({"user_id": bot}))).await;
     }
 

@@ -1,4 +1,4 @@
-// Raye Community, the page. Every element is built with createElement and
+// Slate Community, the page. Every element is built with createElement and
 // every piece of text people wrote goes in with textContent: nothing anyone
 // types is ever read as markup.
 "use strict";
@@ -6,18 +6,18 @@
 (function () {
   const FR = (navigator.language || "en").toLowerCase().startsWith("fr");
   const T = {
-    title: ["Raye Community", "Raye Community"],
+    title: ["Slate Community", "Slate Community"],
     beta: ["Beta", "Bêta"],
-    welcome: ["The chat of Raye Linux. Talk with other people who use Raye, ask for help, and keep up with the Raye Team.", "Le chat de Raye Linux. Discutez avec d'autres personnes qui utilisent Raye, demandez de l'aide et suivez la Raye Team."],
-    signin: ["Sign in with your Raye account", "Se connecter avec son compte Raye"],
+    welcome: ["The chat of SlateOS. Talk with other people who use Slate, ask for help, and keep up with the Slate Team.", "Le chat de SlateOS. Discutez avec d'autres personnes qui utilisent Slate, demandez de l'aide et suivez la Slate Team."],
+    signin: ["Sign in with your Slate account", "Se connecter avec son compte Slate"],
     signingIn: ["Signing you in…", "Connexion…"],
     signinFailed: ["Signing in did not work. Try again.", "La connexion n'a pas abouti. Réessayez."],
     retry: ["Try again", "Réessayer"],
-    banned: ["You can't use Raye Community right now", "Vous ne pouvez pas utiliser Raye Community pour l'instant"],
+    banned: ["You can't use Slate Community right now", "Vous ne pouvez pas utiliser Slate Community pour l'instant"],
     bannedUntil: ["Until {d}.", "Jusqu'au {d}."],
     bannedForever: ["This ban does not end on its own.", "Ce bannissement ne se lève pas tout seul."],
     reason: ["Reason", "Raison"],
-    appeal: ["If you think this is a mistake, write to contact@rayelinux.com.", "Si vous pensez que c'est une erreur, écrivez à contact@rayelinux.com."],
+    appeal: ["If you think this is a mistake, write to contact@slateos.invalid.", "Si vous pensez que c'est une erreur, écrivez à contact@slateos.invalid."],
     signout: ["Sign out", "Se déconnecter"],
     channels: ["Channels", "Salons"],
     friends: ["Friends", "Amis"],
@@ -36,7 +36,7 @@
     empty: ["No messages yet. Say hello.", "Aucun message pour l'instant. Dites bonjour."],
     write: ["Message #{c}", "Message dans #{c}"],
     send: ["Send", "Envoyer"],
-    readOnly: ["Only the Raye Team posts here.", "Seule la Raye Team publie ici."],
+    readOnly: ["Only the Slate Team posts here.", "Seule la Slate Team publie ici."],
     muted: ["You are muted until {d}.", "Vous êtes en sourdine jusqu'au {d}."],
     tooFast: ["Slow down a little.", "Un peu plus lentement."],
     delete: ["Delete", "Supprimer"],
@@ -67,12 +67,12 @@
     reportedBy: ["reported by {n}", "signalé par {n}"],
     error: ["Something went wrong. Try again.", "Une erreur est survenue. Réessayez."],
     forbidden: ["You can't do that.", "Vous ne pouvez pas faire ça."],
-    roles: { member: ["Member", "Membre"], moderator: ["Moderator", "Modérateur"], staff: ["Raye Team", "Raye Team"], admin: ["Admin", "Admin"] },
-    // The badges of the Raye account; an id not listed here is not shown.
+    roles: { member: ["Member", "Membre"], moderator: ["Moderator", "Modérateur"], staff: ["Slate Team", "Slate Team"], admin: ["Admin", "Admin"] },
+    // The badges of the Slate account; an id not listed here is not shown.
     badges: {
       "og-tester": ["OG Tester", "Testeur de la première heure"], "beta-tester": ["Beta tester", "Testeur bêta"],
       translator: ["Translator", "Traducteur"], developer: ["Developer", "Développeur"], moderator: ["Moderator", "Modérateur"],
-      designer: ["Designer", "Designer"], "raye-team": ["Raye Team", "Raye Team"],
+      designer: ["Designer", "Designer"], "slate-team": ["Slate Team", "Slate Team"],
     },
   };
   const t = (k, vars) => {
@@ -83,10 +83,10 @@
   const roleName = (r) => (T.roles[r] || [r, r])[FR ? 1 : 0];
   // Explicit display order (highest to lowest); see docs/roles.md.
   // Beside a name only the highest chip is shown; opening a profile shows every
-  // distinct chip in this order. Aliasing "raye-team" -> "staff" (and reusing
+  // distinct chip in this order. Aliasing "slate-team" -> "staff" (and reusing
   // "moderator") collapses duplicate labels between role and badges.
   const DISPLAY_ORDER = ["admin", "staff", "moderator", "developer", "designer", "translator", "og-tester", "beta-tester"];
-  const CHIP_ALIAS = { "raye-team": "staff" };
+  const CHIP_ALIAS = { "slate-team": "staff" };
   const AUTHORITY_ROLES = new Set(["admin", "staff", "moderator"]);
   function memberChips(role, badges) {
     const held = new Set();
@@ -133,7 +133,7 @@
   async function api(method, path, body) {
     const headers = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (S.me && method !== "GET") headers["X-Raye-CSRF"] = S.me.csrf;
+    if (S.me && method !== "GET") headers["X-Slate-CSRF"] = S.me.csrf;
     const r = await fetch(path, { method, headers, credentials: "same-origin", body: body === undefined ? undefined : JSON.stringify(body) });
     let data = null;
     try { data = await r.json(); } catch (e) { data = null; }
@@ -166,7 +166,7 @@
     const go = el("button", {
       on: {
         click: () => {
-          sessionStorage.removeItem("raye_community_signed_out");
+          sessionStorage.removeItem("slate_community_signed_out");
           location.href = "/auth/start";
         },
       },
@@ -181,18 +181,18 @@
         if (done) return;
         done = true;
         clearTimeout(timer);
-        delete window.__rayeDesktopTicket;
+        delete window.__slateDesktopTicket;
         resolve(typeof ticket === "string" && ticket ? ticket : null);
       };
       const timer = setTimeout(() => finish(null), 5000);
-      window.__rayeDesktopTicket = finish;
-      location.href = "raye-community-auth://ticket?state=" + encodeURIComponent(state);
+      window.__slateDesktopTicket = finish;
+      location.href = "slate-community-auth://ticket?state=" + encodeURIComponent(state);
     });
   }
 
   async function tryAutoConnect() {
-    if (sessionStorage.getItem("raye_community_signed_out") === "1") return false;
-    if (navigator.userAgent.includes("RayeCommunityDesktop")) {
+    if (sessionStorage.getItem("slate_community_signed_out") === "1") return false;
+    if (navigator.userAgent.includes("SlateCommunityDesktop")) {
       try {
         const res = await api("POST", "/api/auth/state");
         const ticket = res && res.state ? await requestDesktopTicket(res.state) : null;
@@ -207,8 +207,8 @@
       history.replaceState(null, "", "/");
       return false;
     }
-    if (sessionStorage.getItem("raye_community_silent_tried") === "1") return false;
-    sessionStorage.setItem("raye_community_silent_tried", "1");
+    if (sessionStorage.getItem("slate_community_silent_tried") === "1") return false;
+    sessionStorage.setItem("slate_community_silent_tried", "1");
     location.href = "/auth/start?silent=1";
     return "redirected";
   }
@@ -221,7 +221,7 @@
   }
 
   async function signout() {
-    sessionStorage.setItem("raye_community_signed_out", "1");
+    sessionStorage.setItem("slate_community_signed_out", "1");
     try { await api("POST", "/api/auth/signout"); } catch (e) { /* the cookie is gone either way */ }
     if (S.ws) S.ws.close();
     S.me = null;
@@ -235,8 +235,8 @@
     const params = new URLSearchParams(location.hash.slice(1));
     const ticket = params.get("ticket");
     const silent = params.get("silent") === "1";
-    const matrix = sessionStorage.getItem("raye_matrix_signin") === "1";
-    sessionStorage.removeItem("raye_matrix_signin");
+    const matrix = sessionStorage.getItem("slate_matrix_signin") === "1";
+    sessionStorage.removeItem("slate_matrix_signin");
     history.replaceState(null, "", "/");
     if (silent && !ticket) {
       if (matrix) {
@@ -255,8 +255,8 @@
     }
     try {
       await api("POST", "/api/auth/ticket", { ticket });
-      sessionStorage.removeItem("raye_community_signed_out");
-      sessionStorage.removeItem("raye_community_silent_tried");
+      sessionStorage.removeItem("slate_community_signed_out");
+      sessionStorage.removeItem("slate_community_silent_tried");
       if (matrix) {
         location.replace("/matrix-sign-in?complete");
         return;
@@ -597,7 +597,7 @@
         row(t("ban"), [["1 d", 1440], ["7 d", 10080]].map(([l, m]) => el("button", { class: "danger", on: { click: mod("ban", { minutes: m }) } }, l))
           .concat(S.me.role === "staff" ? [el("button", { class: "danger", on: { click: mod("ban", {}) } }, t("forever"))] : [])
           .concat([el("button", { class: "quiet", on: { click: mod("unban") } }, t("unban"))])));
-      // Roles are given on the Raye account site, not here.
+      // Roles are given on the Slate account site, not here.
     }
     kids.push(out);
     dialog(...kids);

@@ -1,7 +1,7 @@
 "use strict";
 
-// Discord-style Server Settings modal for Raye Team & Admins (Roles, Members, Categories, Channels & Permissions).
-(function initRayeServerSettings() {
+// Discord-style Server Settings modal for Slate Team & Admins (Roles, Members, Categories, Channels & Permissions).
+(function initSlateServerSettings() {
   let csrfToken = null;
   let state = null;
   let activeTab = "roles";
@@ -28,7 +28,7 @@
   async function api(method, path, body) {
     const headers = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (method !== "GET" && csrfToken) headers["x-raye-csrf"] = csrfToken;
+    if (method !== "GET" && csrfToken) headers["x-slate-csrf"] = csrfToken;
     const res = await fetch(path, {
       method,
       headers,
@@ -54,7 +54,7 @@
       document.body.appendChild(el);
     }
     el.textContent = text;
-    el.style.background = isErr ? "#c0392b" : "#7b3cff";
+    el.style.background = isErr ? "#c0392b" : "#666b77";
     el.style.opacity = "1";
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.style.opacity = "0"; }, 2600);
@@ -68,43 +68,43 @@
       #rss-trigger {
         position: fixed; bottom: 14px; left: 14px; z-index: 950;
         display: inline-flex; align-items: center; gap: 7px;
-        background: #232030; color: #f2f1f5; border: 1px solid rgba(141,85,255,0.5);
+        background: #222223; color: #f1f2f2; border: 1px solid rgba(116,122,135,0.5);
         border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 600;
         cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
         font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         transition: background 140ms ease, transform 120ms ease;
       }
-      #rss-trigger:hover { background: #312b45; transform: translateY(-1px); }
+      #rss-trigger:hover { background: #2e2f31; transform: translateY(-1px); }
       #rss-overlay {
         position: fixed; inset: 0; z-index: 2147483000;
-        background: rgba(8, 8, 12, 0.78); backdrop-filter: blur(6px);
+        background: rgba(8, 8, 8, 0.78); backdrop-filter: blur(6px);
         display: flex; align-items: center; justify-content: center; padding: 16px;
         font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        color: #f2f1f5;
+        color: #f1f2f2;
       }
       #rss-modal {
         width: min(1040px, 96vw); height: min(720px, 90vh);
-        background: #14131a; border: 1px solid rgba(255,255,255,0.1);
+        background: #141414; border: 1px solid rgba(255,255,255,0.1);
         border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
         box-shadow: 0 24px 70px rgba(0,0,0,0.7);
       }
       .rss-topbar {
         display: flex; align-items: center; justify-content: space-between;
-        padding: 14px 18px; background: #1a1824; border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 14px 18px; background: #19191a; border-bottom: 1px solid rgba(255,255,255,0.08);
       }
       .rss-tabs { display: flex; gap: 8px; }
       .rss-tab {
-        background: transparent; color: #b5b1c7; border: none; border-radius: 8px;
+        background: transparent; color: #b3b4b6; border: none; border-radius: 8px;
         padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
       }
-      .rss-tab.active { background: #7b3cff; color: #fff; }
+      .rss-tab.active { background: #666b77; color: #fff; }
       .rss-close {
-        background: #272434; color: #d8d5e5; border: none; border-radius: 8px;
+        background: #262627; color: #d6d7d9; border: none; border-radius: 8px;
         width: 32px; height: 32px; font-size: 18px; cursor: pointer;
       }
       .rss-body { flex: 1; display: flex; min-height: 0; }
       .rss-left {
-        width: 260px; flex-shrink: 0; background: #181621;
+        width: 260px; flex-shrink: 0; background: #171718;
         border-right: 1px solid rgba(255,255,255,0.08);
         display: flex; flex-direction: column; padding: 12px; gap: 8px; overflow-y: auto;
       }
@@ -113,32 +113,32 @@
       }
       .rss-list-item {
         display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
-        background: transparent; color: #d6d3e6; border: none; border-radius: 8px;
+        background: transparent; color: #d4d5d7; border: none; border-radius: 8px;
         padding: 8px 10px; font-size: 13px; cursor: pointer;
       }
       .rss-list-item:hover { background: rgba(255,255,255,0.05); }
-      .rss-list-item.active { background: rgba(123,60,255,0.22); color: #fff; font-weight: 600; }
+      .rss-list-item.active { background: rgba(102,107,119,0.22); color: #fff; font-weight: 600; }
       .rss-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
       .rss-cat-hdr {
         font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-        color: #8f8aa6; padding: 10px 6px 2px; display: flex; justify-content: space-between;
+        color: #8c8d90; padding: 10px 6px 2px; display: flex; justify-content: space-between;
       }
       .rss-btn {
-        background: #7b3cff; color: #fff; border: none; border-radius: 8px;
+        background: #666b77; color: #fff; border: none; border-radius: 8px;
         padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
       }
-      .rss-btn.sec { background: #292638; color: #e2e0ee; }
+      .rss-btn.sec { background: #28282A; color: #e1e2e3; }
       .rss-btn.danger { background: #c0392b; color: #fff; }
       .rss-btn:disabled { opacity: 0.5; cursor: not-allowed; }
       .rss-field { display: flex; flex-direction: column; gap: 6px; }
-      .rss-field label { font-size: 12px; font-weight: 600; color: #a7a3bc; text-transform: uppercase; }
+      .rss-field label { font-size: 12px; font-weight: 600; color: #a5a6a8; text-transform: uppercase; }
       .rss-input, .rss-select {
-        background: #0f0e14; color: #f2f1f5; border: 1px solid rgba(255,255,255,0.12);
+        background: #0f0f0f; color: #f1f2f2; border: 1px solid rgba(255,255,255,0.12);
         border-radius: 8px; padding: 8px 10px; font-size: 13.5px;
       }
       .rss-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
       .rss-card {
-        background: #1b1926; border: 1px solid rgba(255,255,255,0.07);
+        background: #1a1b1c; border: 1px solid rgba(255,255,255,0.07);
         border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
       }
       .rss-check {
@@ -146,7 +146,7 @@
         padding: 6px 8px; border-radius: 7px; font-size: 13px; cursor: pointer;
       }
       .rss-check:hover { background: rgba(255,255,255,0.04); }
-      .rss-check input { width: 16px; height: 16px; accent-color: #7b3cff; cursor: pointer; }
+      .rss-check input { width: 16px; height: 16px; accent-color: #666b77; cursor: pointer; }
       #rss-toast {
         position: fixed; bottom: 20px; right: 20px; z-index: 2147483647;
         color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
@@ -184,7 +184,7 @@
       try {
         const created = await api("POST", "/api/server/roles", {
           name: name.trim(),
-          color: "#8d55ff",
+          color: "#747a87",
           power_level: pl,
           permissions: { send_messages: true },
         });
@@ -202,7 +202,7 @@
       item.className = "rss-list-item" + (r.id === selectedRoleId ? " active" : "");
       item.innerHTML = `<span class="rss-dot" style="background:${r.color || "#99aab5"}"></span>
         <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name}</span>
-        <span style="font-size:11px;color:#8e89a6">${r.power_level}</span>`;
+        <span style="font-size:11px;color:#8b8c8f">${r.power_level}</span>`;
       item.onclick = () => { selectedRoleId = r.id; renderModal(); };
       left.appendChild(item);
     }
@@ -224,7 +224,7 @@
       </div>
       <div class="rss-field" style="width:90px">
         <label>${T("Color", "Couleur")}</label>
-        <input id="rss-r-color" type="color" class="rss-input" style="height:38px;padding:3px" value="${role.color || "#8d55ff"}" />
+        <input id="rss-r-color" type="color" class="rss-input" style="height:38px;padding:3px" value="${role.color || "#747a87"}" />
       </div>
       <div class="rss-field" style="width:110px">
         <label>${T("Power Level", "Niveau")}</label>
@@ -234,7 +234,7 @@
     card.appendChild(row);
 
     const permsBox = document.createElement("div");
-    permsBox.innerHTML = `<div style="font-size:12px;font-weight:700;color:#a7a3bc;text-transform:uppercase;margin:6px 0 4px">${T("Permissions", "Permissions")}</div>`;
+    permsBox.innerHTML = `<div style="font-size:12px;font-weight:700;color:#a5a6a8;text-transform:uppercase;margin:6px 0 4px">${T("Permissions", "Permissions")}</div>`;
     for (const [key, label] of PERM_LIST) {
       const checked = !!(role.permissions && role.permissions[key]);
       const lbl = document.createElement("label");
@@ -308,7 +308,7 @@
         const has = m.role_ids.includes(role.id);
         const lbl = document.createElement("label");
         lbl.className = "rss-check";
-        lbl.innerHTML = `<span><strong>${m.name}</strong> <span style="color:#8f8aa6;font-size:12px">${m.mxid || ""} (PL ${m.effective_pl})</span></span>`;
+        lbl.innerHTML = `<span><strong>${m.name}</strong> <span style="color:#8c8d90;font-size:12px">${m.mxid || ""} (PL ${m.effective_pl})</span></span>`;
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = has;
@@ -359,7 +359,7 @@
           category_id: catId,
           private: isPriv,
           events_default: 0,
-          view_role_ids: isPriv ? ["raye-team", "admin"] : [],
+          view_role_ids: isPriv ? ["slate-team", "admin"] : [],
         });
         selectedChannelId = res.room_id;
         showToast(T("Channel created!", "Salon créé !"));
@@ -448,13 +448,13 @@
         <input id="rss-c-topic" class="rss-input" value="${(ch.topic || "").replace(/"/g, "&quot;")}" />
       </div>
       <div class="rss-row">
-        <label class="rss-check" style="flex:1;background:#14131c">
+        <label class="rss-check" style="flex:1;background:#141415">
           <span>🔒 ${T("Private Channel (only selected roles + Admins can view)", "Salon privé (seuls les rôles choisis + Admins peuvent voir)")}</span>
           <input id="rss-c-priv" type="checkbox" ${ch.is_private ? "checked" : ""} />
         </label>
       </div>
       <div class="rss-field">
-        <label>${T("Who can send messages (Read-only = Bot/Admin/Raye Team)", "Qui peut envoyer des messages")}</label>
+        <label>${T("Who can send messages (Read-only = Bot/Admin/Slate Team)", "Qui peut envoyer des messages")}</label>
         <select id="rss-c-send" class="rss-select">${sendOpts}</select>
       </div>
     `;
@@ -462,7 +462,7 @@
 
     // Per-role view overrides
     const ovBox = document.createElement("div");
-    ovBox.innerHTML = `<div style="font-size:12px;font-weight:700;color:#a7a3bc;text-transform:uppercase;margin:6px 0 4px">${T("Roles allowed to view when Private", "Rôles autorisés à voir (si salon privé)")}</div>`;
+    ovBox.innerHTML = `<div style="font-size:12px;font-weight:700;color:#a5a6a8;text-transform:uppercase;margin:6px 0 4px">${T("Roles allowed to view when Private", "Rôles autorisés à voir (si salon privé)")}</div>`;
     const ovByRole = {};
     for (const o of ch.overrides || []) ovByRole[o.role_id] = o;
     for (const r of state.roles) {
@@ -505,12 +505,12 @@
     };
     btns.appendChild(saveBtn);
 
-    if (!ch.is_space && ch.alias !== "#general:rayelinux.com") {
+    if (!ch.is_space && ch.alias !== "#general:slateos.invalid") {
       const delBtn = document.createElement("button");
       delBtn.className = "rss-btn danger";
       delBtn.textContent = T("Remove Channel", "Supprimer le salon");
       delBtn.onclick = async () => {
-        if (!confirm(T(`Remove channel "#${ch.name}" from Raye Community?`, `Supprimer le salon « #${ch.name} » ?`))) return;
+        if (!confirm(T(`Remove channel "#${ch.name}" from Slate Community?`, `Supprimer le salon « #${ch.name} » ?`))) return;
         try {
           await api("DELETE", `/api/server/channels/${encodeURIComponent(ch.room_id)}`);
           selectedChannelId = null;
@@ -600,7 +600,7 @@
       if (!me || me.banned || !me.csrf) return;
       csrfToken = me.csrf;
 
-      // Probe /api/server/state: only Admins & Raye Team see the Server Settings button.
+      // Probe /api/server/state: only Admins & Slate Team see the Server Settings button.
       const stRes = await fetch("/api/server/state", { cache: "no-store" });
       if (!stRes.ok) return;
       state = await stRes.json();

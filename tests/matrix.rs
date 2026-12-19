@@ -2,7 +2,7 @@ mod common;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use raye_community::{router, AppState, Config};
+use slate_community::{router, AppState, Config};
 use sqlx::postgres::PgPoolOptions;
 use tower::ServiceExt;
 
@@ -18,7 +18,7 @@ async fn matrix_is_not_routed_without_a_signing_key() {
         staff: vec![],
         matrix_key: None,
         matrix_homeserver: "http://127.0.0.1:8008".into(),
-        matrix_domain: "rayelinux.com".into(),
+        matrix_domain: "slateos.invalid".into(),
         matrix_admin_token: None,
         matrix_rooms_script: None,
     };
@@ -52,6 +52,6 @@ async fn the_route_keeps_the_same_matrix_name_for_an_account() {
     let first = app.req(&a, axum::http::Method::POST, "/api/matrix/token", Some(serde_json::json!({}))).await.1;
     let again = app.req(&a, axum::http::Method::POST, "/api/matrix/token", Some(serde_json::json!({}))).await.1;
     assert_eq!(first["localpart"], again["localpart"]);
-    assert_eq!(first["localpart"], "raye-ana");
+    assert_eq!(first["localpart"], "slate-ana");
     app.drop_db().await;
 }

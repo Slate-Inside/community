@@ -5,10 +5,10 @@
 override_dh_auto_test:
 	QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input app/tests
 	python3 -I -B app/tests/test_window_fit.py
-	desktop-file-validate app/raye-community.desktop
+	desktop-file-validate app/slate-community.desktop
 
 execute_after_dh_install:
-	install -D -m 0644 app/raye-community.png \
-		debian/raye-community/usr/share/icons/hicolor/256x256/apps/raye-community.png
+	install -D -m 0644 app/slate-community.png \
+		debian/slate-community/usr/share/icons/hicolor/256x256/apps/slate-community.png
 	install -D -m 0644 app/ping.wav \
-		debian/raye-community/usr/share/raye-community/ping.wav
+		debian/slate-community/usr/share/slate-community/ping.wav

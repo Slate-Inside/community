@@ -15,10 +15,10 @@ import shutil
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s media-gc: %(message)s")
 LOG = logging.getLogger("media-gc")
 
-MEDIA_DIR = Path(os.environ.get("RAYE_TUWUNEL_MEDIA_DIR", "/var/lib/tuwunel/media"))
-HARD_CAP_BYTES = int(os.environ.get("RAYE_MEDIA_MAX_BYTES", str(100 * 1024 * 1024 * 1024)))
-DISK_RESERVE_BYTES = int(os.environ.get("RAYE_MEDIA_DISK_RESERVE_BYTES", str(2 * 1024 * 1024 * 1024)))
-PROTECT_SMALL_BYTES = int(os.environ.get("RAYE_MEDIA_PROTECT_SMALL_BYTES", str(128 * 1024)))
+MEDIA_DIR = Path(os.environ.get("SLATE_TUWUNEL_MEDIA_DIR", "/var/lib/tuwunel/media"))
+HARD_CAP_BYTES = int(os.environ.get("SLATE_MEDIA_MAX_BYTES", str(100 * 1024 * 1024 * 1024)))
+DISK_RESERVE_BYTES = int(os.environ.get("SLATE_MEDIA_DISK_RESERVE_BYTES", str(2 * 1024 * 1024 * 1024)))
+PROTECT_SMALL_BYTES = int(os.environ.get("SLATE_MEDIA_PROTECT_SMALL_BYTES", str(128 * 1024)))
 
 
 def run_gc(media_dir: Path = MEDIA_DIR, hard_cap: int = HARD_CAP_BYTES) -> tuple[int, int]:

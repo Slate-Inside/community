@@ -1,5 +1,5 @@
-//! Raye Community: the chat of Raye Linux. Channels, live messages, roles,
-//! moderation and friends, signed in with the Raye account.
+//! Slate Community: the chat of SlateOS. Channels, live messages, roles,
+//! moderation and friends, signed in with the Slate account.
 
 pub mod auth;
 pub mod calls;
@@ -117,7 +117,7 @@ pub fn router(state: Shared) -> Router {
         .route("/api/mod/users/{id}/unmute", post(moderation::unmute))
         .route("/api/mod/users/{id}/ban", post(moderation::ban))
         .route("/api/mod/users/{id}/unban", post(moderation::unban))
-        // No role route: roles come from the Raye account, in the sign-in ticket.
+        // No role route: roles come from the Slate account, in the sign-in ticket.
         .route("/api/mod/reports", get(moderation::reports))
         .route("/api/mod/reports/{id}", post(moderation::handle_report))
         .route("/api/mod/log", get(moderation::mod_log))

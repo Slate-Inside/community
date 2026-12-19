@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Provision the complete Raye Linux Matrix space, mirror Discord channels,
-sync Raye Account roles/badges/mutes/bans from PostgreSQL, and seed info rooms."""
+"""Provision the complete SlateOS Matrix space, mirror Discord channels,
+sync Slate Account roles/badges/mutes/bans from PostgreSQL, and seed info rooms."""
 
 import argparse
 import contextlib
@@ -12,14 +12,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# Raye Matrix room sync advisory lock, scoped to the PostgreSQL database.
+# Slate Matrix room sync advisory lock, scoped to the PostgreSQL database.
 SYNC_LOCK_KEY = 1380796755
 
 # Every public room auto-joined on a member's first Matrix sign-in (order matters).
 # Checked against WELCOME_ROOMS in src/matrix.rs by `cargo test`.
 ROOMS = ("rules", "welcome", "announcements", "release-notes", "videos", "general", "general-fr", "media", "show-your-desktop", "off-topic", "join-the-team", "help", "faq", "support", "bugs", "ideas", "game-optimization-requests", "gaming", "windows-apps", "development", "public-beta")
 
-# Full category (sub-space) -> room layout mirroring the Raye Linux Discord server.
+# Full category (sub-space) -> room layout mirroring the SlateOS Discord server.
 # Each room entry: (alias, display_name, topic, visibility, events_default, access_group)
 # visibility: "public" or "private"
 # access_group (only for private rooms):
@@ -34,34 +34,34 @@ CATEGORIES = (
         ("welcome", "welcome", "Say hi to newcomers in the chat channels.", "public", 60, None),
     )),
     ("news", "News", "public", None, (
-        ("announcements", "announcements", "News about Raye Linux.", "public", 60, None),
+        ("announcements", "announcements", "News about SlateOS.", "public", 60, None),
         ("release-notes", "release-notes", "What changed in each version.", "public", 60, None),
-        ("videos", "videos", "New Raye Linux videos.", "public", 60, None),
+        ("videos", "videos", "New SlateOS videos.", "public", 60, None),
     )),
     ("community", "Community", "public", None, (
-        ("general", "general", "Chat about Raye Linux and anything else, within the rules.", "public", 0, None),
-        ("general-fr", "general-fr", "Discussion en français sur Raye Linux.", "public", 0, None),
-        ("media", "media", "Screenshots, setups, clips and memes. Show off your Raye desktop! Keep it clean.", "public", 0, None),
-        ("show-your-desktop", "show-your-desktop", "Share your Raye Linux desktop customization and setup.", "public", 0, None),
+        ("general", "general", "Chat about SlateOS and anything else, within the rules.", "public", 0, None),
+        ("general-fr", "general-fr", "Discussion en français sur SlateOS.", "public", 0, None),
+        ("media", "media", "Screenshots, setups, clips and memes. Show off your Slate desktop! Keep it clean.", "public", 0, None),
+        ("show-your-desktop", "show-your-desktop", "Share your SlateOS desktop customization and setup.", "public", 0, None),
         ("off-topic", "off-topic", "Anything else, within the rules.", "public", 0, None),
-        ("join-the-team", "join-the-team", "Want to help build Raye Linux? Apply at https://rayelinux.com/en/join-us", "public", 60, None),
+        ("join-the-team", "join-the-team", "Want to help build SlateOS? Apply at https://slateos.invalid/en/join-us", "public", 60, None),
     )),
     ("help-hub", "Help", "public", None, (
-        ("help", "help", "Ask for help: what you did, what you expected, what happened. Raye Assistant answers here.", "public", 0, None),
-        ("faq", "faq", "Common questions about Raye Linux.", "public", 60, None),
-        ("support", "support", "Private tickets with the Raye Team. Type !ticket <subject> to open a private support ticket.", "public", 0, None),
+        ("help", "help", "Ask for help: what you did, what you expected, what happened. Slate Assistant answers here.", "public", 0, None),
+        ("faq", "faq", "Common questions about SlateOS.", "public", 60, None),
+        ("support", "support", "Private tickets with the Slate Team. Type !ticket <subject> to open a private support ticket.", "public", 0, None),
     )),
     ("feedback", "Feedback", "public", None, (
         ("bugs", "bugs", "Report a bug: steps, expected, actual, version, screenshot.", "public", 0, None),
-        ("ideas", "ideas", "Ideas and suggestions for Raye Linux.", "public", 0, None),
-        ("game-optimization-requests", "game-optimization-requests", "Ask for a game or app to be optimized for Raye. Search first.", "public", 0, None),
+        ("ideas", "ideas", "Ideas and suggestions for SlateOS.", "public", 0, None),
+        ("game-optimization-requests", "game-optimization-requests", "Ask for a game or app to be optimized for Slate. Search first.", "public", 0, None),
     )),
     ("gaming-apps", "Gaming & Windows apps", "public", None, (
-        ("gaming", "gaming", "Games on Raye Linux.", "public", 0, None),
-        ("windows-apps", "windows-apps", "Which Windows programs work on Raye, and which don't.", "public", 0, None),
+        ("gaming", "gaming", "Games on SlateOS.", "public", 0, None),
+        ("windows-apps", "windows-apps", "Which Windows programs work on Slate, and which don't.", "public", 0, None),
     )),
     ("development-hub", "Development", "public", None, (
-        ("development", "development", "Contributing to Raye Linux.", "public", 25, None),
+        ("development", "development", "Contributing to SlateOS.", "public", 25, None),
     )),
     ("beta-program", "Beta program", "public", None, (
         ("public-beta", "public-beta", "Public beta testers: talk about public beta builds here.", "public", 0, None),
@@ -75,20 +75,20 @@ CATEGORIES = (
         ("ticket-logs", "ticket-logs", "Support ticket openings, closings and transcripts.", "private", 60, "mod"),
     )),
     ("team-space", "Team", "private", "team", (
-        ("team", "team", "Raye Team & Contributors.", "private", 0, "team"),
+        ("team", "team", "Slate Team & Contributors.", "private", 0, "team"),
         ("moderation", "moderation", "Moderation discussions and reports.", "private", 0, "mod"),
         ("team-chat", "team-chat", "Staff & Contributors chat.", "private", 0, "team"),
-        ("bug-review", "bug-review", "Bug reports from rayelinux.com waiting for review. Not public.", "private", 0, "dev-mod"),
+        ("bug-review", "bug-review", "Bug reports from slateos.invalid waiting for review. Not public.", "private", 0, "dev-mod"),
         ("team-commands", "team-commands", "Staff only: bot commands (!warn, !mute, !ban, !tickets, !sync-roles).", "private", 0, "mod"),
     )),
 )
 
-# Role labels & colors shown in the Raye Community member list and messages.
-# Exactly ONE tag per role (no duplicate Raye Team or Bot entries).
+# Role labels & colors shown in the Slate Community member list and messages.
+# Exactly ONE tag per role (no duplicate Slate Team or Bot entries).
 POWER_LEVEL_TAGS = {
-    "100": {"name": "Raye Team", "color": "#7b3cff"},
+    "100": {"name": "Slate Team", "color": "#666b77"},
     "70": {"name": "Admin", "color": "#ef4444"},
-    "60": {"name": "Bot", "color": "#8d55ff"},
+    "60": {"name": "Bot", "color": "#747a87"},
     "50": {"name": "Moderator", "color": "#2ecc71"},
     "40": {"name": "Developer", "color": "#38bdf8"},
     "35": {"name": "Translator", "color": "#f59e0b"},
@@ -102,7 +102,7 @@ POWER_LEVEL_TAGS = {
 
 OWNER_LOCALPARTS = {
     lp.strip().lower()
-    for lp in os.environ.get("RAYE_MATRIX_OWNER", "raye-techoraye,techoraye").split(",")
+    for lp in os.environ.get("SLATE_MATRIX_OWNER", "slate-slateadmin,slateadmin").split(",")
     if lp.strip()
 }
 
@@ -112,87 +112,87 @@ PUBLIC_SUBSPACES = tuple(cat[0] for cat in CATEGORIES if cat[2] == "public")
 
 SEED_MESSAGES = {
     "rules": (
-        "**Welcome to Raye Community!**\n\n"
+        "**Welcome to Slate Community!**\n\n"
         "Please follow these rules so everyone has a good experience:\n"
         "1. **Be respectful.** No harassment, hate speech, personal attacks, or drama.\n"
         "2. **Stay on topic.** Use `#help` for technical issues, `#bugs` for bug reports, `#ideas` for suggestions, and `#support` for private tickets.\n"
         "3. **Keep it clean and legal.** No NSFW content, piracy, malware, or unsolicited spam/advertising.\n"
         "4. **Protect privacy.** Never share passwords, API keys, tokens, or someone else's personal information.\n"
-        "5. **Listen to moderators and the Raye Team.** If you disagree with a moderation action, open a private appeal ticket in `#support`.\n"
+        "5. **Listen to moderators and the Slate Team.** If you disagree with a moderation action, open a private appeal ticket in `#support`.\n"
     ),
     "welcome": (
-        "**Welcome to Raye Linux!**\n\n"
+        "**Welcome to SlateOS!**\n\n"
         "Say hello in `#general` (English) or `#general-fr` (Français), share your setup in `#show-your-desktop`, "
         "and check `#announcements` and `#release-notes` for the latest updates.\n\n"
-        "Need help? Ask in `#help` (our Raye Assistant and community will help!) or open a private ticket in `#support`."
+        "Need help? Ask in `#help` (our Slate Assistant and community will help!) or open a private ticket in `#support`."
     ),
     "faq": (
         "**Frequently Asked Questions**\n\n"
-        "- **Where do I download Raye Linux?** https://rayelinux.com/en/download\n"
-        "- **How do I update Raye Linux?** Open **Settings → Raye Update → Check for updates**.\n"
-        "- **Hardware requirements?** 64-bit PC, 4 GB RAM (8 GB recommended), 25 GB storage. See https://rayelinux.com/en/hardware\n"
-        "- **Windows apps & games?** Use Raye Store & Proton/WinLayer. Ask in `#gaming` or `#windows-apps`.\n"
-        "- **Report a bug or suggest a feature?** Post in `#bugs` / `#ideas`, or visit https://rayelinux.com/en/report\n"
+        "- **Where do I download SlateOS?** https://slateos.invalid/en/download\n"
+        "- **How do I update SlateOS?** Open **Settings → Slate Update → Check for updates**.\n"
+        "- **Hardware requirements?** 64-bit PC, 4 GB RAM (8 GB recommended), 25 GB storage. See https://slateos.invalid/en/hardware\n"
+        "- **Windows apps & games?** Use Slate Store & Proton/WinLayer. Ask in `#gaming` or `#windows-apps`.\n"
+        "- **Report a bug or suggest a feature?** Post in `#bugs` / `#ideas`, or visit https://slateos.invalid/en/report\n"
         "- **Need private help?** Type `!ticket <subject>` in `#support`."
     ),
     "support": (
         "**Private Support Tickets**\n\n"
-        "Need private help from the Raye Team (account issue, private logs, appeal, press/partnership)?\n\n"
+        "Need private help from the Slate Team (account issue, private logs, appeal, press/partnership)?\n\n"
         "Type one of these commands right here:\n"
         "- `!ticket help <short description>` — Private technical or account support\n"
         "- `!ticket bug <short description>` — Private bug report with sensitive logs\n"
         "- `!ticket appeal <short description>` — Moderation appeal\n"
         "- `!ticket press <short description>` — Press, creators & partnerships\n"
-        "- `!ticket team <short description>` — Questions about joining the Raye Team\n\n"
-        "A private room will be created with only you and the Raye Team."
+        "- `!ticket team <short description>` — Questions about joining the Slate Team\n\n"
+        "A private room will be created with only you and the Slate Team."
     ),
     "announcements": (
-        "**Raye Community is now officially live! 🎉**\n\n"
-        "Welcome to the official **Raye Community** — built directly into Raye Linux and powered by your Raye Account.\n\n"
+        "**Slate Community is now officially live! 🎉**\n\n"
+        "Welcome to the official **Slate Community** — built directly into SlateOS and powered by your Slate Account.\n\n"
         "What's here:\n"
         "- **All community channels** organized by category (News, Community, Help, Feedback, Gaming & Windows apps, Development, Beta program)\n"
-        "- **Raye Assistant (AI)** answering technical questions in `#help`\n"
+        "- **Slate Assistant (AI)** answering technical questions in `#help`\n"
         "- **Private Support Tickets** in `#support` (click **Create a Ticket** or type `!ticket <subject>`)\n"
-        "- **Automatic Raye Account sync** for your profile picture, display name, roles, and badges\n"
+        "- **Automatic Slate Account sync** for your profile picture, display name, roles, and badges\n"
         "- **Custom statuses**, encrypted rooms, and optimized photo & video uploads\n\n"
-        "Thank you for being part of Raye Linux!"
+        "Thank you for being part of SlateOS!"
     ),
     "release-notes": (
-        "**Raye Linux 1.0 — Latest Release Notes**\n\n"
-        "Recent highlights across Raye Linux updates:\n"
-        "- **Raye Community 1.0**: Official Matrix-powered community with Raye Account SSO, pinned next to Settings on the taskbar, desktop notifications, and no boot autostart.\n"
-        "- **Raye Shell & Theme 1.0.11**: Cleaner taskbar context menus (centered & screen-clamped), hidden Plasma applet settings actions, rounded top corners for borderless windows, DankMaterialShell option on Hyprland.\n"
+        "**SlateOS 1.0 — Latest Release Notes**\n\n"
+        "Recent highlights across SlateOS updates:\n"
+        "- **Slate Community 1.0**: Official Matrix-powered community with Slate Account SSO, pinned next to Settings on the taskbar, desktop notifications, and no boot autostart.\n"
+        "- **Slate Shell & Theme 1.0.11**: Cleaner taskbar context menus (centered & screen-clamped), hidden Plasma applet settings actions, rounded top corners for borderless windows, DankMaterialShell option on Hyprland.\n"
         "- **Display & Hardware Fixes**: Native preferred resolution & 144 Hz refresh rate preserved over fake console-downscale 4K EDID modes, multi-display selector in Settings, Compatibility mode (`intel_iommu=off intremap=off`) for Intel Macs and older PCs, and legacy NVIDIA GPU guidance.\n"
-        "- **System Protection**: Raye Store and Raye Settings block uninstalling core Raye/desktop packages and their transitive dependencies.\n"
+        "- **System Protection**: Slate Store and Slate Settings block uninstalling core Slate/desktop packages and their transitive dependencies.\n"
         "- **Windows Apps**: Added LINE for PC profile and improved per-app isolation.\n\n"
         "Future release notes will be posted directly in this channel."
     ),
     "videos": (
-        "**Raye Linux Official Videos 🎬**\n\n"
-        "Watch official Raye Linux demos, release highlights, and walkthroughs on our YouTube channel:\n"
-        "https://www.youtube.com/@RayeLinux\n\n"
-        "Every new Raye Linux video will be shared right here in `#videos`!"
+        "**SlateOS Official Videos 🎬**\n\n"
+        "Watch official SlateOS demos, release highlights, and walkthroughs on our YouTube channel:\n"
+        "https://www.youtube.com/@SlateOS\n\n"
+        "Every new SlateOS video will be shared right here in `#videos`!"
     ),
     "help": (
-        "**Raye Linux Help Forum**\n\n"
-        "Need help with Raye Linux? Click **New Help Post** at the top of this channel (or post your question directly) with:\n"
+        "**SlateOS Help Forum**\n\n"
+        "Need help with SlateOS? Click **New Help Post** at the top of this channel (or post your question directly) with:\n"
         "1. What you were trying to do\n"
         "2. What happened (error message or screenshot)\n"
-        "3. Your Raye version and hardware (GPU, laptop/desktop)\n\n"
-        "**Raye Assistant** and the community will reply right inside your thread. For private account or moderation issues, use `#support`."
+        "3. Your Slate version and hardware (GPU, laptop/desktop)\n\n"
+        "**Slate Assistant** and the community will reply right inside your thread. For private account or moderation issues, use `#support`."
     ),
     "join-the-team": (
-        "**Join the Raye Team**\n\n"
-        "Want to help build Raye Linux? We welcome contributors across:\n"
+        "**Join the Slate Team**\n\n"
+        "Want to help build SlateOS? We welcome contributors across:\n"
         "- **Developers** (C++/Qt/QML, Rust, Python, Linux packaging & kernel)\n"
-        "- **Translators** (localizing Raye apps & website)\n"
+        "- **Translators** (localizing Slate apps & website)\n"
         "- **Designers** (UI/UX, icons, themes)\n"
-        "- **Moderators** (helping keep Raye Community welcoming and safe)\n"
+        "- **Moderators** (helping keep Slate Community welcoming and safe)\n"
         "- **Beta Testers** (testing Dev & Beta builds and reporting bugs)\n\n"
         "**How to apply:**\n"
-        "1. Fill out the application form at https://rayelinux.com/en/join-us\n"
+        "1. Fill out the application form at https://slateos.invalid/en/join-us\n"
         "2. Include links to your past work (GitHub, portfolio, translations, or bug reports)\n"
-        "3. Once accepted, your Raye Account role, badges, and private team/beta channels unlock automatically!"
+        "3. Once accepted, your Slate Account role, badges, and private team/beta channels unlock automatically!"
     ),
 }
 
@@ -211,8 +211,8 @@ def all_space_specs():
 
 
 def power_level_for(role, badges, banned=False, muted=False, localpart=None):
-    """Map Raye Account role & badges to Matrix power level.
-    Only the owner (techoraye) receives PL 100 so only they can modify Raye Team (PL 90).
+    """Map Slate Account role & badges to Matrix power level.
+    Only the owner (slateadmin, or SLATE_MATRIX_OWNER) receives PL 100 so only they can modify Slate Team (PL 90).
     """
     if banned:
         return 0
@@ -221,7 +221,7 @@ def power_level_for(role, badges, banned=False, muted=False, localpart=None):
     if localpart and localpart.strip().lower() in OWNER_LOCALPARTS:
         return 100
     badge_set = set(badges or ())
-    if role == "staff" or "raye-team" in badge_set:
+    if role == "staff" or "slate-team" in badge_set:
         return 90
     if role == "admin" or "admin" in badge_set:
         return 70
@@ -248,7 +248,7 @@ def has_private_access(group, role, badges, banned=False):
         return False
     badge_set = set(badges or ())
     is_admin = role == "admin" or "admin" in badge_set
-    is_staff = is_admin or role == "staff" or "raye-team" in badge_set
+    is_staff = is_admin or role == "staff" or "slate-team" in badge_set
     is_mod = is_staff or role == "moderator" or "moderator" in badge_set
     is_dev = is_staff or "developer" in badge_set
     is_contributor = is_mod or bool(badge_set & {"developer", "translator", "designer", "contributor"})
@@ -269,7 +269,7 @@ def has_private_access(group, role, badges, banned=False):
 
 def psql_args():
     args = ["psql", "-XAt", "-v", "ON_ERROR_STOP=1"]
-    if database := os.environ.get("RAYE_MATRIX_DATABASE_URL"):
+    if database := os.environ.get("SLATE_MATRIX_DATABASE_URL"):
         args.extend(["--dbname", database])
     return args
 
@@ -379,7 +379,7 @@ class Matrix:
         except RuntimeError:
             pass
 
-    def ban(self, room, user_id, reason="Banned from Raye Community"):
+    def ban(self, room, user_id, reason="Banned from Slate Community"):
         path = "/rooms/" + urllib.parse.quote(room, safe="") + "/ban"
         try:
             self.call("POST", path, {"user_id": user_id, "reason": reason})
@@ -408,12 +408,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def provision(matrix, *, bots=(), logo_path=None):
-    space = matrix.ensure("raye-linux", "Raye Linux", space=True,
-                          topic="Official Raye Linux community.")
+    space = matrix.ensure("slateos", "SlateOS", space=True,
+                          topic="Official SlateOS community.")
     logo_file = Path(logo_path) if logo_path else DEFAULT_LOGO
     if logo_file.is_file():
         try:
-            mxc = matrix.upload_media(logo_file.read_bytes(), "image/png", "raye-logo.png")
+            mxc = matrix.upload_media(logo_file.read_bytes(), "image/png", "slate-logo.png")
             matrix.state(space, "m.room.avatar", data={"url": mxc})
         except Exception:
             pass
@@ -441,7 +441,7 @@ def provision(matrix, *, bots=(), logo_path=None):
             if existing:
                 matrix.state(space, "m.space.child", room, {})
 
-    # Apply Raye role labels (Admin, Raye Team, Bot, Moderator, Contributor, Members)
+    # Apply Slate role labels (Admin, Slate Team, Bot, Moderator, Contributor, Members)
     # and invite configured bots with their dedicated power levels.
     for room in all_rooms:
         try:
@@ -531,7 +531,7 @@ def sync(matrix, lock_session, only_localpart=None):
         """], text=True, stderr=subprocess.DEVNULL)
         sr_list = json.loads(sr_raw)
         if sr_list:
-            dynamic_tags = {"100": {"name": "Raye Team", "color": "#7b3cff"}}
+            dynamic_tags = {"100": {"name": "Slate Team", "color": "#666b77"}}
             for sr in sr_list:
                 pl_i = int(sr["power_level"])
                 role_pl_by_id[sr["id"]] = pl_i
@@ -582,7 +582,7 @@ def sync(matrix, lock_session, only_localpart=None):
     joined = set(matrix.call("GET", "/joined_rooms")["joined_rooms"])
 
     # Build list of (alias, visibility, access_group) to reconcile.
-    targets = [("raye-linux", "public", None)]
+    targets = [("slateos", "public", None)]
     for cat_alias, _cat_name, cat_vis, cat_access, rooms in CATEGORIES:
         targets.append((cat_alias, cat_vis, cat_access))
         for r_alias, _r_name, _r_topic, r_vis, _r_pl, r_access in rooms:
@@ -607,7 +607,7 @@ def sync(matrix, lock_session, only_localpart=None):
         # Reconcile bans, private room invites/kicks, and staff/role power levels.
         for user, level in desired_pl.items():
             if user == matrix.owner:
-                raise RuntimeError("The provisioning account overlaps a Raye account")
+                raise RuntimeError("The provisioning account overlaps a Slate account")
             rec = member_meta[user]
             if rec["banned"]:
                 if user in members:
@@ -710,16 +710,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["provision", "sync", "seed"])
     parser.add_argument("--homeserver", required=True)
-    parser.add_argument("--domain", default="rayelinux.com")
+    parser.add_argument("--domain", default="slateos.invalid")
     parser.add_argument("--user", default=None, help="Optional single Matrix localpart to sync immediately")
     parser.add_argument("--staff-bot", default=None, help="Matrix user ID for Staff/Tickets bot (granted PL 95)")
-    parser.add_argument("--assistant-bot", default=None, help="Matrix user ID for Raye Assistant bot (granted PL 60 / Bot role)")
-    parser.add_argument("--logo", default=None, help="Path to Raye Linux logo PNG for the root space avatar")
+    parser.add_argument("--assistant-bot", default=None, help="Matrix user ID for Slate Assistant bot (granted PL 60 / Bot role)")
+    parser.add_argument("--logo", default=None, help="Path to SlateOS logo PNG for the root space avatar")
     args = parser.parse_args()
     try:
         lock = sync_lock() if args.command == "sync" else contextlib.nullcontext()
         with lock as session:
-            matrix = Matrix(args.homeserver, args.domain, os.environ["RAYE_MATRIX_ADMIN_TOKEN"])
+            matrix = Matrix(args.homeserver, args.domain, os.environ["SLATE_MATRIX_ADMIN_TOKEN"])
             if args.command == "sync":
                 sync(matrix, session, only_localpart=args.user)
             elif args.command == "seed":

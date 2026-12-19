@@ -65,15 +65,15 @@ def start_state(client, cookies):
     # Keep the redirect so only the state cookie is needed.
     with request(client, COMMUNITY + "/auth/start") as response:
         assert response.status == 303, response.status
-    return next(c.value for c in cookies if c.name == "raye_community_state")
+    return next(c.value for c in cookies if c.name == "slate_community_state")
 
 
-def ticket_for(ticket_key, scratch, state, account, name, audience="raye-community", age=0):
+def ticket_for(ticket_key, scratch, state, account, name, audience="slate-community", age=0):
     now = int(time.time()) - age
     claims = dict(aud=audience, sub=account, name=name, iat=now, exp=now + 120,
                   nonce=uuid.uuid4().hex, state=state)
     body = b64(json.dumps(claims).encode())
-    signature = sign(ticket_key, scratch, "raye-community-ticket-v1." + body)
+    signature = sign(ticket_key, scratch, "slate-community-ticket-v1." + body)
     return f"rc1.{body}.{signature}"
 
 
@@ -84,7 +84,7 @@ def sign_in_and_ask(client, cookies, ticket_key, scratch, account, name):
         assert response.status == 200, response.status
     with request(client, COMMUNITY + "/api/me") as response:
         csrf = json.load(response)["csrf"]
-    with request(client, COMMUNITY + "/api/matrix/token", {}, {"x-raye-csrf": csrf}) as response:
+    with request(client, COMMUNITY + "/api/matrix/token", {}, {"x-slate-csrf": csrf}) as response:
         assert response.status == 200, response.status
         return json.load(response), csrf
 
@@ -111,7 +111,7 @@ def exercise(client, cookies, ticket_key, matrix_key, scratch):
         assert json.load(response)["user_id"] == expected
 
     # The same account signing in again keeps the same Matrix identifier,
-    # even once its Raye name has changed.
+    # even once its Slate name has changed.
     again, _ = sign_in_and_ask(client, cookies, ticket_key, scratch, account, "Matrix Integration Renamed")
     assert again["localpart"] == grant["localpart"], (again["localpart"], grant["localpart"])
     assert again["display_name"] == "Matrix Integration Renamed", again["display_name"]
@@ -140,13 +140,13 @@ def exercise(client, cookies, ticket_key, matrix_key, scratch):
     with request(client, COMMUNITY + "/api/matrix/token", {}) as response:
         assert response.status == 403, response.status
     signed_out = urllib.request.build_opener(urllib.request.ProxyHandler({}), KeepRedirect())
-    with request(signed_out, COMMUNITY + "/api/matrix/token", {}, {"x-raye-csrf": csrf}) as response:
+    with request(signed_out, COMMUNITY + "/api/matrix/token", {}, {"x-slate-csrf": csrf}) as response:
         assert response.status == 401, response.status
 
     # A ticket of another audience or an expired one buys no session.
     for why, ticket in {
         "wrong audience": ticket_for(ticket_key, scratch, start_state(client, cookies),
-                                     str(uuid.uuid4()), "Nope", audience="raye-matrix"),
+                                     str(uuid.uuid4()), "Nope", audience="slate-matrix"),
         "expired": ticket_for(ticket_key, scratch, start_state(client, cookies),
                               str(uuid.uuid4()), "Nope", age=3600),
     }.items():
@@ -182,8 +182,8 @@ enable = true
 key = {json.dumps(public)}
 format = "EDDSA"
 algorithm = "EdDSA"
-audience = ["raye-matrix"]
-issuer = ["raye-community"]
+audience = ["slate-matrix"]
+issuer = ["slate-community"]
 require_exp = true
 """
 
@@ -208,7 +208,7 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("deb", type=Path)
     args = parser.parse_args()
-    admin = os.environ["RAYE_COMMUNITY_TEST_DB"]
+    admin = os.environ["SLATE_COMMUNITY_TEST_DB"]
     cookies = http.cookiejar.CookieJar()
     client = urllib.request.build_opener(
         urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(cookies), KeepRedirect()
@@ -223,12 +223,12 @@ def main():
         _, ticket_public = keypair(ticket_key)
         cfg = work / "tuwunel.toml"
         cfg.write_text(matrix_config(work, public))
-        env = dict(os.environ, RAYE_COMMUNITY_MATRIX_SEED=seed,
-                   RAYE_COMMUNITY_TICKET_PUBKEY=b64(base64.b64decode(
+        env = dict(os.environ, SLATE_COMMUNITY_MATRIX_SEED=seed,
+                   SLATE_COMMUNITY_TICKET_PUBKEY=b64(base64.b64decode(
                        ticket_public.splitlines()[1])[-32:]),
-                   RAYE_COMMUNITY_DATABASE_URL=database,
-                   RAYE_COMMUNITY_LISTEN="127.0.0.1:18790",
-                   RAYE_COMMUNITY_BASE_URL=COMMUNITY, RAYE_COMMUNITY_ACCOUNT_URL=COMMUNITY)
+                   SLATE_COMMUNITY_DATABASE_URL=database,
+                   SLATE_COMMUNITY_LISTEN="127.0.0.1:18790",
+                   SLATE_COMMUNITY_BASE_URL=COMMUNITY, SLATE_COMMUNITY_ACCOUNT_URL=COMMUNITY)
 
         def start(command, log_name, process_env):
             log_path = work / log_name

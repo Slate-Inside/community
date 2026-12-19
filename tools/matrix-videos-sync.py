@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watch the official Raye Linux YouTube RSS feed and auto-post new videos to #videos."""
+"""Watch the official SlateOS YouTube RSS feed and auto-post new videos to #videos."""
 from __future__ import annotations
 
 import json
@@ -14,29 +14,29 @@ import xml.etree.ElementTree as ET
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s matrix-videos: %(message)s")
 LOG = logging.getLogger("matrix-videos")
 
-CHANNEL_ID = os.environ.get("RAYE_YOUTUBE_CHANNEL_ID", "UCRhAhrvQ6_uqSi2etAoO6zQ")
+CHANNEL_ID = os.environ.get("SLATE_YOUTUBE_CHANNEL_ID", "UCRhAhrvQ6_uqSi2etAoO6zQ")
 FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
-HOMESERVER = os.environ.get("RAYE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
-DOMAIN = os.environ.get("RAYE_MATRIX_DOMAIN", "rayelinux.com")
-STATE_DIR = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/raye-matrix-videos"))
-INITIAL_POST_LIMIT = int(os.environ.get("RAYE_VIDEOS_INITIAL_LIMIT", "3"))
+HOMESERVER = os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
+DOMAIN = os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid")
+STATE_DIR = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/slate-matrix-videos"))
+INITIAL_POST_LIMIT = int(os.environ.get("SLATE_VIDEOS_INITIAL_LIMIT", "3"))
 
 ATOM_NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
 
 def read_token() -> str:
-    if tok := os.environ.get("RAYE_MATRIX_BOT_TOKEN", "").strip():
+    if tok := os.environ.get("SLATE_MATRIX_BOT_TOKEN", "").strip():
         return tok
     cred_dir = os.environ.get("CREDENTIALS_DIRECTORY")
     if cred_dir:
         p = Path(cred_dir) / "matrix-staff-token"
         if p.is_file():
             return p.read_text(encoding="utf-8").strip()
-    raise RuntimeError("Missing RAYE_MATRIX_BOT_TOKEN or matrix-staff-token credential")
+    raise RuntimeError("Missing SLATE_MATRIX_BOT_TOKEN or matrix-staff-token credential")
 
 
 def fetch_videos() -> list[dict[str, str]]:
-    req = urllib.request.Request(FEED_URL, headers={"User-Agent": "RayeCommunityVideosBot/1.0"})
+    req = urllib.request.Request(FEED_URL, headers={"User-Agent": "SlateCommunityVideosBot/1.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         xml_bytes = resp.read()
     root = ET.fromstring(xml_bytes)
@@ -95,7 +95,7 @@ def main() -> None:
 
     posted = 0
     for v in to_post:
-        body = f"🎬 **New Raye Linux Video: {v['title']}**\n\n{v['url']}"
+        body = f"🎬 **New SlateOS Video: {v['title']}**\n\n{v['url']}"
         txn = f"yt-{v['id']}-{int(time.time())}"
         matrix_call(
             f"/rooms/{urllib.parse.quote(room_id, safe='')}/send/m.room.message/{txn}",

@@ -1,0 +1,30 @@
+[Unit]
+Description=Slate Community Matrix Assistant bot (@slate-assistant)
+After=network-online.target tuwunel.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=slate-matrix-assistant
+StateDirectoryMode=0700
+WorkingDirectory=/opt/slate/community
+Environment=SLATE_MATRIX_HOMESERVER=http://127.0.0.1:8008
+Environment=SLATE_MATRIX_DOMAIN=slateos.invalid
+Environment=SLATE_SUPPORT_DIR=/opt/slate/site/backend/slate_site
+Environment=SLATE_AI_OLLAMA_URL=http://192.168.8.226:11434
+Environment=SLATE_AI_MODEL=SlateAI:latest
+EnvironmentFile=-/etc/slate-community/assistant.env
+LoadCredential=matrix-jwt-seed:/etc/slate-community/matrix-jwt-seed
+LoadCredential=anthropic-api-key:/etc/slate-site/anthropic-api-key
+ExecStart=/usr/bin/python3 -E -s -B -m bots.assistant
+Restart=on-failure
+RestartSec=10s
+MemoryMax=256M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

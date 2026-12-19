@@ -1,8 +1,8 @@
 "use strict";
 
-// Raye Community Discord-style Direct Messages (DMs) + P2P Voice/Video/Screen Share
+// Slate Community Discord-style Direct Messages (DMs) + P2P Voice/Video/Screen Share
 // (Media flows directly peer-to-peer hosted by the PC that started the call — zero server media load.)
-(function initRayeDiscordSuite() {
+(function initSlateDiscordSuite() {
   const ICE_SERVERS = [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
@@ -51,7 +51,7 @@
   async function api(method, path, body) {
     const headers = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (method !== "GET" && csrfToken) headers["x-raye-csrf"] = csrfToken;
+    if (method !== "GET" && csrfToken) headers["x-slate-csrf"] = csrfToken;
     const res = await fetch(path, {
       method,
       headers,
@@ -84,8 +84,8 @@
         transition: background 120ms ease, transform 100ms ease;
       }
       .rds-pill:hover { background: #383a40; }
-      .rds-pill.primary { background: #7b3cff; color: #fff; }
-      .rds-pill.primary:hover { background: #8d55ff; }
+      .rds-pill.primary { background: #666b77; color: #fff; }
+      .rds-pill.primary:hover { background: #747a87; }
       .rds-pill.green { background: #23a55a; color: #fff; }
       .rds-pill.danger { background: #da373c; color: #fff; }
       .rds-badge {
@@ -156,7 +156,7 @@
       .rds-tile.expanded { grid-column: 1 / -1; max-height: 76vh; }
       .rds-tile video { width: 100%; height: 100%; object-fit: contain; background: #000; }
       .rds-tile-avatar {
-        width: 72px; height: 72px; border-radius: 50%; background: #7b3cff;
+        width: 72px; height: 72px; border-radius: 50%; background: #666b77;
         display: flex; align-items: center; justify-content: center;
         font-size: 26px; font-weight: 700; color: #fff;
       }
@@ -166,7 +166,7 @@
         font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
       }
       .rds-host-tag {
-        background: #7b3cff; color: #fff; font-size: 10px; font-weight: 700;
+        background: #666b77; color: #fff; font-size: 10px; font-weight: 700;
         padding: 1px 6px; border-radius: 4px; text-transform: uppercase;
       }
       .rds-call-bar {
@@ -272,7 +272,7 @@
       if (q && !m.name.toLowerCase().includes(q) && !m.mxid.toLowerCase().includes(q)) continue;
       const row = document.createElement("button");
       row.className = "rds-dm-row";
-      row.innerHTML = `<span><strong>${m.name}</strong> <span style="font-size:11.5px;color:#949ba4">${m.mxid}</span></span><span style="color:#8d55ff;font-weight:700">${T("Message", "Écrire")}</span>`;
+      row.innerHTML = `<span><strong>${m.name}</strong> <span style="font-size:11.5px;color:#949ba4">${m.mxid}</span></span><span style="color:#747a87;font-weight:700">${T("Message", "Écrire")}</span>`;
       row.onclick = async () => {
         row.disabled = true;
         try {
@@ -429,7 +429,7 @@
     const ws = new WebSocket(`${proto}//${location.host}/api/call/ws?room=${encodeURIComponent(roomKey)}`);
     callState.active = true;
     callState.roomKey = roomKey;
-    callState.roomLabel = roomKey.replace(/^#/, "").replace(/:rayelinux\.com$/, "");
+    callState.roomLabel = roomKey.replace(/^#/, "").replace(/:slateos\.invalid$/, "");
     callState.ws = ws;
     callState.peers = {};
     callState.docked = false;

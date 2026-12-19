@@ -1,4 +1,4 @@
--- 1-on-1 Direct Message rooms between Raye Community members.
+-- 1-on-1 Direct Message rooms between Slate Community members.
 CREATE TABLE IF NOT EXISTS dm_rooms (
     user_a     TEXT NOT NULL,
     user_b     TEXT NOT NULL,

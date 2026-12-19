@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compress uploaded Matrix images and videos transparently before forwarding to Tuwunel.
 
-Listens on RAYE_MEDIA_PROXY_BIND (default 192.168.8.201:8009), intercepts
+Listens on SLATE_MEDIA_PROXY_BIND (default 192.168.8.201:8009), intercepts
 POST /_matrix/media/{v3,r0}/upload, compresses:
   - Images (JPEG/PNG/WebP/BMP/TIFF) -> WebP quality 84, max 2048px, EXIF stripped
   - Videos (MP4/WebM/MOV/MKV/AVI)   -> H.264 CRF 24 + AAC 128k + faststart, max 1080p
@@ -30,14 +30,14 @@ except ImportError:
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s media-proxy: %(message)s")
 LOG = logging.getLogger("media-proxy")
 
-BIND_HOST = os.environ.get("RAYE_MEDIA_PROXY_HOST", "192.168.8.201")
-BIND_PORT = int(os.environ.get("RAYE_MEDIA_PROXY_PORT", "8009"))
-TUWUNEL_HOST = os.environ.get("RAYE_TUWUNEL_HOST", "127.0.0.1")
-TUWUNEL_PORT = int(os.environ.get("RAYE_TUWUNEL_PORT", "8008"))
-MAX_UPLOAD_BYTES = int(os.environ.get("RAYE_MEDIA_MAX_UPLOAD_BYTES", str(100 * 1024 * 1024)))
-MAX_IMAGE_DIM = int(os.environ.get("RAYE_MEDIA_MAX_IMAGE_DIM", "2048"))
-IMAGE_QUALITY = int(os.environ.get("RAYE_MEDIA_IMAGE_QUALITY", "84"))
-VIDEO_CRF = os.environ.get("RAYE_MEDIA_VIDEO_CRF", "24")
+BIND_HOST = os.environ.get("SLATE_MEDIA_PROXY_HOST", "192.168.8.201")
+BIND_PORT = int(os.environ.get("SLATE_MEDIA_PROXY_PORT", "8009"))
+TUWUNEL_HOST = os.environ.get("SLATE_TUWUNEL_HOST", "127.0.0.1")
+TUWUNEL_PORT = int(os.environ.get("SLATE_TUWUNEL_PORT", "8008"))
+MAX_UPLOAD_BYTES = int(os.environ.get("SLATE_MEDIA_MAX_UPLOAD_BYTES", str(100 * 1024 * 1024)))
+MAX_IMAGE_DIM = int(os.environ.get("SLATE_MEDIA_MAX_IMAGE_DIM", "2048"))
+IMAGE_QUALITY = int(os.environ.get("SLATE_MEDIA_IMAGE_QUALITY", "84"))
+VIDEO_CRF = os.environ.get("SLATE_MEDIA_VIDEO_CRF", "24")
 FFMPEG_BIN = shutil.which("ffmpeg")
 
 IMAGE_TYPES = {
@@ -88,7 +88,7 @@ def compress_video(data: bytes, content_type: str) -> tuple[bytes, str, str | No
     """Transcode video to H.264/AAC MP4 (max 1080p, CRF 24, faststart)."""
     if not FFMPEG_BIN or len(data) < 65536:
         return data, content_type, None
-    with tempfile.TemporaryDirectory(prefix="raye-vid-") as td:
+    with tempfile.TemporaryDirectory(prefix="slate-vid-") as td:
         src = Path(td) / "input"
         dst = Path(td) / "output.mp4"
         src.write_bytes(data)

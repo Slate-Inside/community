@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
-use raye_community::{router, AppState, Config, MIGRATOR};
+use slate_community::{router, AppState, Config, MIGRATOR};
 use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]
@@ -13,14 +13,14 @@ async fn main() {
     if std::env::args().nth(1).as_deref() == Some("keygen") {
         // A new ticket key pair: the seed goes to the account server only.
         let key = ed25519_dalek::SigningKey::generate(&mut rand::rngs::OsRng);
-        println!("RAYE_ACCOUNT_COMMUNITY_KEY={}", URL_SAFE_NO_PAD.encode(key.to_bytes()));
-        println!("RAYE_COMMUNITY_TICKET_PUBKEY={}", URL_SAFE_NO_PAD.encode(key.verifying_key().to_bytes()));
+        println!("SLATE_ACCOUNT_COMMUNITY_KEY={}", URL_SAFE_NO_PAD.encode(key.to_bytes()));
+        println!("SLATE_COMMUNITY_TICKET_PUBKEY={}", URL_SAFE_NO_PAD.encode(key.verifying_key().to_bytes()));
         return;
     }
     let config = match Config::from_env() {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("raye-community: {e}");
+            eprintln!("slate-community: {e}");
             std::process::exit(2);
         }
     };
@@ -29,7 +29,7 @@ async fn main() {
     let listen = config.listen;
     let state = AppState::new(db, config);
     let listener = tokio::net::TcpListener::bind(listen).await.expect("listen");
-    tracing::info!(%listen, "raye-community listening");
+    tracing::info!(%listen, "slate-community listening");
     axum::serve(listener, router(state).into_make_service_with_connect_info::<SocketAddr>())
         .with_graceful_shutdown(async { let _ = tokio::signal::ctrl_c().await; })
         .await

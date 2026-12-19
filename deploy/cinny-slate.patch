@@ -76,7 +76,7 @@ index 27adadb..d97e784 100644
        >
          <Text size="H2" align="Center">
 -          Cinny
-+          Raye Linux
++          SlateOS
          </Text>
        </Box>
      </Box>
@@ -131,7 +131,7 @@ index 0e7fb74..9beb72b 100644
        >
          {avatarUrl && (
 -          <img className={css.UserHeroCover} src={avatarUrl} alt={userId} draggable="false" />
-+          <img className={css.UserHeroCover} src={avatarUrl} alt={userId.replace(/^@raye-/, '@').replace(/:.*$/, '')} draggable="false" />
++          <img className={css.UserHeroCover} src={avatarUrl} alt={userId.replace(/^@slate-/, '@').replace(/:.*$/, '')} draggable="false" />
          )}
        </div>
        <div className={css.UserHeroAvatarContainer}>
@@ -140,10 +140,10 @@ index 0e7fb74..9beb72b 100644
              <UserAvatar
                className={css.UserHeroAvatarImg}
 -              userId={userId}
-+              userId={userId.replace(/^@raye-/, '@').replace(/:.*$/, '')}
++              userId={userId.replace(/^@slate-/, '@').replace(/:.*$/, '')}
                src={avatarUrl}
 -              alt={userId}
-+              alt={userId.replace(/^@raye-/, '@').replace(/:.*$/, '')}
++              alt={userId.replace(/^@slate-/, '@').replace(/:.*$/, '')}
                renderFallback={() => <Icon size="500" src={Icons.User} filled />}
              />
            </Avatar>
@@ -152,7 +152,7 @@ index 0e7fb74..9beb72b 100644
                    <ImageViewer
                      src={viewAvatar}
 -                    alt={userId}
-+                    alt={userId.replace(/^@raye-/, '@').replace(/:.*$/, '')}
++                    alt={userId.replace(/^@slate-/, '@').replace(/:.*$/, '')}
                      requestClose={() => setViewAvatar(undefined)}
                    />
                  </Modal>
@@ -235,7 +235,7 @@ index d920507..d924f78 100644
 -          </Text>
 +          {(() => {
 +            const rawCount = room.getJoinedMemberCount();
-+            const sysCount = room.getJoinedMembers().filter((m) => m.userId.startsWith('@raye-admin:') || m.userId.startsWith('@provisioner:')).length;
++            const sysCount = room.getJoinedMembers().filter((m) => m.userId.startsWith('@slate-admin:') || m.userId.startsWith('@provisioner:')).length;
 +            const visibleCount = Math.max(0, rawCount - sysCount);
 +            return (
 +              <Text title={`${visibleCount} Members`} size="H5" truncate>
@@ -251,9 +251,9 @@ index d920507..d924f78 100644
      ? mx.mxcUrlToHttp(avatarMxcUrl, 100, 100, 'crop', undefined, false, useAuthentication)
      : undefined;
 +  const userPresence = useUserPresence(member.userId);
-+  const isRayeBot =
-+    member.userId.startsWith('@raye-assistant:') || member.userId.startsWith('@raye-staff:');
-+  const effectivePresence: Presence = isRayeBot
++  const isSlateBot =
++    member.userId.startsWith('@slate-assistant:') || member.userId.startsWith('@slate-staff:');
++  const effectivePresence: Presence = isSlateBot
 +    ? Presence.Online
 +    : userPresence?.presence ??
 +      (member.userId === mx.getUserId() ? Presence.Online : Presence.Offline);
@@ -262,7 +262,7 @@ index d920507..d924f78 100644
 +      ? { backgroundColor: '#23a55a' }
 +      : effectivePresence === Presence.Unavailable
 +        ? { backgroundColor: '#f0b232' }
-+        : { backgroundColor: '#141418', boxShadow: 'inset 0 0 0 2.5px #80848e' };
++        : { backgroundColor: '#141415', boxShadow: 'inset 0 0 0 2.5px #80848e' };
  
    return (
      <MenuItem
@@ -294,7 +294,7 @@ index d920507..d924f78 100644
 +              width: 10,
 +              height: 10,
 +              borderRadius: '50%',
-+              border: '2px solid #141418',
++              border: '2px solid #141415',
 +              boxSizing: 'border-box',
 +              pointerEvents: 'none',
 +              ...dotStyle,
@@ -316,8 +316,8 @@ index d920507..d924f78 100644
          </Text>
 +        {(member.powerLevel === 60 ||
 +          member.powerLevel === 95 ||
-+          member.userId.startsWith('@raye-assistant:') ||
-+          member.userId.startsWith('@raye-staff:')) && (
++          member.userId.startsWith('@slate-assistant:') ||
++          member.userId.startsWith('@slate-staff:')) && (
 +          <Badge size="400" variant="Primary" fill="Solid" radii="300">
 +            <Text as="span" size="L400">
 +              BOT
@@ -331,18 +331,18 @@ index d920507..d924f78 100644
  
    const typingMembers = useRoomTypingMember(room.roomId);
  
-+  const isRayeBotMember = useCallback(
++  const isSlateBotMember = useCallback(
 +    (m: RoomMember) =>
 +      m.powerLevel === 60 ||
 +      m.powerLevel === 95 ||
-+      m.userId.startsWith('@raye-assistant:') ||
-+      m.userId.startsWith('@raye-staff:'),
++      m.userId.startsWith('@slate-assistant:') ||
++      m.userId.startsWith('@slate-staff:'),
 +    []
 +  );
 +  const displayPowerSort = useCallback(
 +    (a: RoomMember, b: RoomMember) => {
-+      const aBot = isRayeBotMember(a);
-+      const bBot = isRayeBotMember(b);
++      const aBot = isSlateBotMember(a);
++      const bBot = isSlateBotMember(b);
 +      if (aBot && bBot) return 0;
 +      const rawA = getPowerLevel(a.userId);
 +      const rawB = getPowerLevel(b.userId);
@@ -351,7 +351,7 @@ index d920507..d924f78 100644
 +      if (aPl !== bPl) return bPl - aPl;
 +      return memberPowerSort(a, b);
 +    },
-+    [isRayeBotMember, getPowerLevel, memberPowerSort]
++    [isSlateBotMember, getPowerLevel, memberPowerSort]
 +  );
 +
    const filteredMembers = useMemo(
@@ -359,7 +359,7 @@ index d920507..d924f78 100644
 -    [members, membershipFilter, memberSort, memberPowerSort]
 +    () =>
 +      members
-+        .filter((m) => !m.userId.startsWith('@raye-admin:') && !m.userId.startsWith('@provisioner:'))
++        .filter((m) => !m.userId.startsWith('@slate-admin:') && !m.userId.startsWith('@provisioner:'))
 +        .filter(membershipFilter.filterFn)
 +        .sort(memberSort.sortFn)
 +        .sort(displayPowerSort),
@@ -385,17 +385,17 @@ index d920507..d924f78 100644
  
    const virtualizer = useVirtualizer({
      count: PLTagOrRoomMember.length,
-diff --git a/src/app/features/room/RayeChannelBanner.tsx b/src/app/features/room/RayeChannelBanner.tsx
+diff --git a/src/app/features/room/SlateChannelBanner.tsx b/src/app/features/room/SlateChannelBanner.tsx
 new file mode 100644
 index 0000000..821e14c
 --- /dev/null
-+++ b/src/app/features/room/RayeChannelBanner.tsx
++++ b/src/app/features/room/SlateChannelBanner.tsx
 @@ -0,0 +1,310 @@
 +import React, { useMemo, useState } from 'react';
 +import { Badge, Box, Button, Input, Text, config, toRem } from 'folds';
 +import { EventType, Room } from 'matrix-js-sdk';
 +import { useMatrixClient } from '../../hooks/useMatrixClient';
-+import RayeLogo from '../../../../public/raye-logo.png';
++import SlateLogo from '../../../../public/slate-logo.png';
 +
 +const TICKET_CATEGORIES = [
 +  { id: 'help', label: 'Help' },
@@ -408,25 +408,25 @@ index 0000000..821e14c
 +const FORUM_CONFIG: Record<string, { title: string; subtitle: string; tags: string[]; placeholder: string }> = {
 +  '#help:': {
 +    title: 'Help Forum',
-+    subtitle: 'Browse questions or start a new post — Raye Assistant (AI) and the community reply in threads.',
++    subtitle: 'Browse questions or start a new post — Slate Assistant (AI) and the community reply in threads.',
 +    tags: ['General', 'Hardware', 'NVIDIA/GPU', 'Install', 'Windows Apps', 'Network'],
 +    placeholder: 'Question title (e.g. Wi-Fi adapter not detected after install)…',
 +  },
 +  '#ideas:': {
 +    title: 'Ideas & Suggestions Forum',
-+    subtitle: 'Share your feature ideas for Raye Linux — community ideas come first on the roadmap!',
++    subtitle: 'Share your feature ideas for SlateOS — community ideas come first on the roadmap!',
 +    tags: ['UI/UX', 'Feature', 'Performance', 'Gaming', 'Community'],
 +    placeholder: 'Idea title (e.g. Add compact taskbar mode)…',
 +  },
 +  '#game-optimization-requests:': {
 +    title: 'Game Optimization Requests',
-+    subtitle: 'Request a Windows game or app to be optimized for Raye Linux. Search existing posts first.',
++    subtitle: 'Request a Windows game or app to be optimized for SlateOS. Search existing posts first.',
 +    tags: ['Steam', 'Epic/EA', 'Anti-Cheat', 'Windows App', 'Performance'],
 +    placeholder: 'Game or app name (e.g. Valorant / Adobe Photoshop)…',
 +  },
 +};
 +
-+export function RayeChannelBanner({ room }: { room: Room }) {
++export function SlateChannelBanner({ room }: { room: Room }) {
 +  const mx = useMatrixClient();
 +  const alias = (room.getCanonicalAlias() || '').toLowerCase();
 +  const isSupport = alias.startsWith('#support:');
@@ -463,7 +463,7 @@ index 0000000..821e14c
 +        id: ev.getId() || String(i),
 +        title: firstLine,
 +        preview,
-+        author: member?.name || sender.split(':')[0].replace(/^@raye-/, ''),
++        author: member?.name || sender.split(':')[0].replace(/^@slate-/, ''),
 +        ts: ev.getTs(),
 +      });
 +      if (posts.length >= 25) break;
@@ -522,16 +522,16 @@ index 0000000..821e14c
 +        margin: `${config.space.S200} ${config.space.S400} 0`,
 +        padding: config.space.S300,
 +        borderRadius: config.radii.R400,
-+        background: 'rgba(123, 60, 255, 0.09)',
-+        border: '1px solid rgba(168, 123, 255, 0.28)',
++        background: 'rgba(102, 107, 119, 0.09)',
++        border: '1px solid rgba(144, 148, 159, 0.28)',
 +      }}
 +    >
 +      <Box alignItems="Center" justifyContent="SpaceBetween" gap="300" wrap="Wrap">
 +        <Box alignItems="Center" gap="200">
-+          <img src={RayeLogo} alt="Raye" width="32" height="32" style={{ borderRadius: toRem(8) }} />
++          <img src={SlateLogo} alt="Slate" width="32" height="32" style={{ borderRadius: toRem(8) }} />
 +          <Box direction="Column" gap="50">
 +            <Box alignItems="Center" gap="200">
-+              <Text size="H5">{isSupport ? 'Raye Support Tickets' : forum?.title}</Text>
++              <Text size="H5">{isSupport ? 'Slate Support Tickets' : forum?.title}</Text>
 +              {forum && (
 +                <Badge size="300" variant="Primary" fill="Soft" radii="Pill">
 +                  <Text size="L400">Forum</Text>
@@ -540,7 +540,7 @@ index 0000000..821e14c
 +            </Box>
 +            <Text size="T200" priority="300">
 +              {isSupport
-+                ? 'Need private assistance from the Raye Team? Click below to open a private ticket.'
++                ? 'Need private assistance from the Slate Team? Click below to open a private ticket.'
 +                : forum?.subtitle}
 +            </Text>
 +          </Box>
@@ -565,7 +565,7 @@ index 0000000..821e14c
 +      </Box>
 +
 +      {notice && (
-+        <Text size="T200" style={{ color: '#a87bff' }}>
++        <Text size="T200" style={{ color: '#90949f' }}>
 +          {notice}
 +        </Text>
 +      )}
@@ -635,7 +635,7 @@ index 0000000..821e14c
 +          <Input
 +            size="300"
 +            variant="SurfaceVariant"
-+            placeholder="Details: steps, hardware, Raye version…"
++            placeholder="Details: steps, hardware, Slate version…"
 +            value={details}
 +            maxLength={800}
 +            onChange={(e) => setDetails(e.target.value)}
@@ -848,7 +848,7 @@ index ae42da8..8023780 100644
 +                height: '100dvh',
 +                zIndex: 900,
 +                display: 'flex',
-+                backgroundColor: '#121116',
++                backgroundColor: '#111212',
 +                boxShadow: mobileMembersOpen ? '-10px 0 32px rgba(0, 0, 0, 0.65)' : 'none',
 +                transform: mobileMembersOpen ? 'translate3d(0, 0, 0)' : 'translate3d(105%, 0, 0)',
 +                transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -939,7 +939,7 @@ index a4f0d7a..08411de 100644
  import { useEditor } from '../../components/editor';
  import { RoomInputPlaceholder } from './RoomInputPlaceholder';
  import { RoomTimeline } from './RoomTimeline';
-+import { RayeChannelBanner } from './RayeChannelBanner';
++import { SlateChannelBanner } from './SlateChannelBanner';
  import { RoomViewTyping } from './RoomViewTyping';
  import { RoomTombstone } from './RoomTombstone';
  import { RoomInput } from './RoomInput';
@@ -947,7 +947,7 @@ index a4f0d7a..08411de 100644
    return (
      <Page ref={roomViewRef}>
        <Box grow="Yes" direction="Column">
-+        <RayeChannelBanner room={room} />
++        <SlateChannelBanner room={room} />
          <RoomTimeline
            key={roomId}
            room={room}
@@ -1220,8 +1220,8 @@ index 2d87e9b..00ab447 100644
              </Text>
            </Username>
 +          {(memberPowerTag?.name === 'Bot' ||
-+            senderId.startsWith('@raye-assistant:') ||
-+            senderId.startsWith('@raye-staff:')) && (
++            senderId.startsWith('@slate-assistant:') ||
++            senderId.startsWith('@slate-staff:')) && (
 +            <Badge size="400" variant="Primary" fill="Solid" radii="300">
 +              <Text as="span" size="L400">
 +                BOT
@@ -1249,9 +1249,9 @@ index 2d87e9b..00ab447 100644
      );
  
 +    const senderPresence = useUserPresence(senderId);
-+    const isSenderRayeBot =
-+      senderId.startsWith('@raye-assistant:') || senderId.startsWith('@raye-staff:');
-+    const effectiveSenderPresence: Presence = isSenderRayeBot
++    const isSenderSlateBot =
++      senderId.startsWith('@slate-assistant:') || senderId.startsWith('@slate-staff:');
++    const effectiveSenderPresence: Presence = isSenderSlateBot
 +      ? Presence.Online
 +      : senderPresence?.presence ??
 +        (senderId === mx.getUserId() ? Presence.Online : Presence.Offline);
@@ -1260,7 +1260,7 @@ index 2d87e9b..00ab447 100644
 +        ? { backgroundColor: '#23a55a' }
 +        : effectiveSenderPresence === Presence.Unavailable
 +          ? { backgroundColor: '#f0b232' }
-+          : { backgroundColor: '#141418', boxShadow: 'inset 0 0 0 2.5px #80848e' };
++          : { backgroundColor: '#141415', boxShadow: 'inset 0 0 0 2.5px #80848e' };
 +
      const avatarJSX = !collapse && messageLayout !== MessageLayout.Compact && (
        <AvatarBase
@@ -1311,7 +1311,7 @@ index 2d87e9b..00ab447 100644
 +              width: 12,
 +              height: 12,
 +              borderRadius: '50%',
-+              border: '2px solid #141418',
++              border: '2px solid #141415',
 +              boxSizing: 'border-box',
 +              pointerEvents: 'none',
 +              ...senderDotStyle,
@@ -1361,7 +1361,7 @@ index d3dcde9..83f0e5d 100644
  import { SequenceCardStyle } from '../styles.css';
  import { SettingTile } from '../../../components/setting-tile';
 -import CinnySVG from '../../../../../public/res/svg/cinny.svg';
-+import RayeLogo from '../../../../../public/raye-logo.png';
++import SlateLogo from '../../../../../public/slate-logo.png';
  import { clearCacheAndReload } from '../../../../client/initMatrix';
  import { useMatrixClient } from '../../../hooks/useMatrixClient';
  
@@ -1371,8 +1371,8 @@ index d3dcde9..83f0e5d 100644
                      style={{ width: toRem(60), height: toRem(60) }}
 -                    src={CinnySVG}
 -                    alt="Cinny logo"
-+                    src={RayeLogo}
-+                    alt="Raye Linux logo"
++                    src={SlateLogo}
++                    alt="SlateOS logo"
                    />
                  </Box>
                  <Box direction="Column" gap="300">
@@ -1380,18 +1380,18 @@ index d3dcde9..83f0e5d 100644
                      <Box gap="100" alignItems="End">
 -                      <Text size="H3">Cinny</Text>
 -                      <Text size="T200">v4.12.8</Text>
-+                      <Text size="H3">Raye Community</Text>
++                      <Text size="H3">Slate Community</Text>
 +                      <Text size="T200">v1.0.0</Text>
                      </Box>
 -                    <Text>Yet another matrix client.</Text>
-+                    <Text>The official community for Raye Linux.</Text>
++                    <Text>The official community for SlateOS.</Text>
                    </Box>
  
                    <Box gap="200" wrap="Wrap">
                      <Button
                        as="a"
 -                      href="https://github.com/cinnyapp/cinny"
-+                      href="https://rayelinux.com"
++                      href="https://slateos.invalid"
                        rel="noreferrer noopener"
                        target="_blank"
 -                      variant="Secondary"
@@ -1415,7 +1415,7 @@ index d3dcde9..83f0e5d 100644
 -                      before={<Icon src={Icons.Heart} size="100" filled />}
 -                    >
 -                      <Text size="B300">Support</Text>
-+                      <Text size="B300">rayelinux.com</Text>
++                      <Text size="B300">slateos.invalid</Text>
                      </Button>
                    </Box>
                  </Box>
@@ -1424,7 +1424,7 @@ index d3dcde9..83f0e5d 100644
                    <SettingTile
                      title="Clear Cache & Reload"
 -                    description="Clear all your locally stored data and reload from server."
-+                    description="Clear locally cached data and reload Raye Community."
++                    description="Clear locally cached data and reload Slate Community."
                      after={
                        <Button
                          onClick={() => clearCacheAndReload(mx)}
@@ -1912,7 +1912,7 @@ index e982a79..0976c94 100644
    return (
      <Box direction="Column" gap="100">
 -      <Text size="L400">Profile</Text>
-+      <Text size="L400">Raye Account</Text>
++      <Text size="L400">Slate Account</Text>
        <SequenceCard
          className={SequenceCardStyle}
          variant="SurfaceVariant"
@@ -1923,7 +1923,7 @@ index e982a79..0976c94 100644
 -        <ProfileDisplayName userId={userId} profile={profile} />
 +        <SettingTile
 +          title={displayName}
-+          description="Your display name and profile picture are synced automatically from your Raye Account."
++          description="Your display name and profile picture are synced automatically from your Slate Account."
 +          before={
 +            <Avatar size="400">
 +              <UserAvatar
@@ -1937,7 +1937,7 @@ index e982a79..0976c94 100644
 +          after={
 +            <Button
 +              as="a"
-+              href="https://account.rayelinux.com"
++              href="https://account.slateos.invalid"
 +              rel="noreferrer noopener"
 +              target="_blank"
 +              variant="Primary"
@@ -1983,7 +1983,7 @@ index e0df06d..7961a4a 100644
              lang: 'en',
              data: {
 -              brand: 'Cinny',
-+              brand: 'Raye Linux',
++              brand: 'SlateOS',
              },
              append: true,
            });
@@ -2026,12 +2026,12 @@ index 0a6cca5..30e7331 100644
    100: {
 -    name: 'Admin',
 -    color: '#0088ff',
-+    name: 'Raye Team',
-+    color: '#7b3cff',
++    name: 'Slate Team',
++    color: '#666b77',
 +  },
 +  60: {
 +    name: 'Bot',
-+    color: '#8d55ff',
++    color: '#747a87',
    },
    50: {
      name: 'Moderator',
@@ -2073,9 +2073,9 @@ index 0a6cca5..30e7331 100644
      const content = tagsEvent?.getContent<PowerLevelTags>();
      const powerToTags: PowerLevelTags = { ...content };
  
-+    const rayeTeamTag = powerToTags[100] ?? DEFAULT_TAGS[100];
++    const slateTeamTag = powerToTags[100] ?? DEFAULT_TAGS[100];
 +    const botTag = powerToTags[60] ?? DEFAULT_TAGS[60];
-+    powerToTags[100] = rayeTeamTag;
++    powerToTags[100] = slateTeamTag;
 +    powerToTags[60] = botTag;
 +
      const powers = getUsedPowers(powerLevels);
@@ -2084,7 +2084,7 @@ index 0a6cca5..30e7331 100644
 +      if (power === 95 || power === 60) {
 +        powerToTags[power] = botTag;
 +      } else if (power >= 75) {
-+        powerToTags[power] = rayeTeamTag;
++        powerToTags[power] = slateTeamTag;
 +      } else if (powerToTags[power]?.name === undefined) {
          powerToTags[power] = DEFAULT_TAGS[power] ?? generateFallbackTag(DEFAULT_TAGS, power);
        }
@@ -2093,7 +2093,7 @@ index 0a6cca5..30e7331 100644
    return powerLevelTags;
  };
  
-+const normalizeRayePower = (p: number) => (p === 95 ? 60 : p >= 75 ? 100 : p);
++const normalizeSlatePower = (p: number) => (p === 95 ? 60 : p >= 75 ? 100 : p);
 +
  export const getPowerLevelTag = (
    powerLevelTags: PowerLevelTags,
@@ -2101,7 +2101,7 @@ index 0a6cca5..30e7331 100644
  ): MemberPowerTag => {
 -  const tag: MemberPowerTag | undefined = powerLevelTags[powerLevel];
 -  return tag ?? generateFallbackTag(powerLevelTags, powerLevel);
-+  const normalized = normalizeRayePower(powerLevel);
++  const normalized = normalizeSlatePower(powerLevel);
 +  const tag: MemberPowerTag | undefined =
 +    powerLevelTags[normalized] ?? DEFAULT_TAGS[normalized] ?? powerLevelTags[powerLevel];
 +  return tag ?? generateFallbackTag(powerLevelTags, normalized);
@@ -2175,7 +2175,7 @@ index ca947ac..cb0502d 100644
 +            height: '100dvh',
 +            zIndex: 900,
 +            display: 'flex',
-+            backgroundColor: '#121116',
++            backgroundColor: '#111212',
 +            boxShadow: open ? '10px 0 32px rgba(0, 0, 0, 0.65)' : 'none',
 +            transform: open ? 'translate3d(0, 0, 0)' : 'translate3d(-105%, 0, 0)',
 +            transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -2220,8 +2220,8 @@ index b0b9431..9b2be6a 100644
 -      <Text as="a" size="T300" href="https://matrix.org" target="_blank" rel="noreferrer">
 -        Powered by Matrix
 +    <Box gap="400" justifyContent="Center" wrap="Wrap">
-+      <Text as="a" size="T300" href="https://rayelinux.com" target="_blank" rel="noreferrer">
-+        Raye Linux
++      <Text as="a" size="T300" href="https://slateos.invalid" target="_blank" rel="noreferrer">
++        SlateOS
        </Text>
      </Box>
    );
@@ -2234,7 +2234,7 @@ index 3943f42..ed9e756 100644
  import { AsyncStatus, useAsyncCallback } from '../../hooks/useAsyncCallback';
  import { LOGIN_PATH, REGISTER_PATH, RESET_PASSWORD_PATH } from '../paths';
 -import CinnySVG from '../../../../public/res/svg/cinny.svg';
-+import CinnySVG from '../../../../public/raye-logo.png';
++import CinnySVG from '../../../../public/slate-logo.png';
  import { ServerPicker } from './ServerPicker';
  import { AutoDiscoveryAction, autoDiscovery } from '../../cs-api';
  import { SpecVersionsLoader } from '../../components/SpecVersionsLoader';
@@ -2244,8 +2244,8 @@ index 3943f42..ed9e756 100644
              <Box grow="Yes" direction="Row" gap="300" alignItems="Center">
 -              <img className={css.AuthLogo} src={CinnySVG} alt="Cinny Logo" />
 -              <Text size="H3">Cinny</Text>
-+              <img className={css.AuthLogo} src={CinnySVG} alt="Raye Community" />
-+              <Text size="H3">Raye Community</Text>
++              <img className={css.AuthLogo} src={CinnySVG} alt="Slate Community" />
++              <Text size="H3">Slate Community</Text>
              </Box>
            </Header>
            <Box className={css.AuthCardContent} direction="Column">
@@ -2308,7 +2308,7 @@ index 62f46dd..1b5d275 100644
        },
        password,
 -      initial_device_display_name: 'Cinny Web',
-+      initial_device_display_name: 'Raye Community Web',
++      initial_device_display_name: 'Slate Community Web',
      });
    };
  
@@ -2317,7 +2317,7 @@ index 62f46dd..1b5d275 100644
        },
        password,
 -      initial_device_display_name: 'Cinny Web',
-+      initial_device_display_name: 'Raye Community Web',
++      initial_device_display_name: 'Slate Community Web',
      });
    };
    const handleEmailLogin = (email: string, password: string) => {
@@ -2326,7 +2326,7 @@ index 62f46dd..1b5d275 100644
        },
        password,
 -      initial_device_display_name: 'Cinny Web',
-+      initial_device_display_name: 'Raye Community Web',
++      initial_device_display_name: 'Slate Community Web',
      });
    };
  
@@ -2339,7 +2339,7 @@ index 761d5dc..2b6e6fe 100644
        type: 'm.login.token',
        token,
 -      initial_device_display_name: 'Cinny Web',
-+      initial_device_display_name: 'Raye Community Web',
++      initial_device_display_name: 'Slate Community Web',
      });
    }, [baseUrl, token, startLogin]);
  
@@ -2352,7 +2352,7 @@ index 9f17342..e3bc22e 100644
          password,
          username,
 -        initial_device_display_name: 'Cinny Web',
-+        initial_device_display_name: 'Raye Community Web',
++        initial_device_display_name: 'Slate Community Web',
        });
      },
      [onRegister, formData]
@@ -2361,7 +2361,7 @@ index 9f17342..e3bc22e 100644
          session: authData.session,
        },
 -      initial_device_display_name: 'Cinny Web',
-+      initial_device_display_name: 'Raye Community Web',
++      initial_device_display_name: 'Slate Community Web',
      });
    };
  
@@ -2376,9 +2376,9 @@ index ce952bf..928f2ca 100644
 -import LogoSVG from '../../../../public/res/svg/cinny.svg';
 -import LogoUnreadSVG from '../../../../public/res/svg/cinny-unread.svg';
 -import LogoHighlightSVG from '../../../../public/res/svg/cinny-highlight.svg';
-+import LogoSVG from '../../../../public/raye-logo.png';
-+import LogoUnreadSVG from '../../../../public/raye-logo.png';
-+import LogoHighlightSVG from '../../../../public/raye-logo.png';
++import LogoSVG from '../../../../public/slate-logo.png';
++import LogoUnreadSVG from '../../../../public/slate-logo.png';
++import LogoHighlightSVG from '../../../../public/slate-logo.png';
  import NotificationSound from '../../../../public/sound/notification.ogg';
  import InviteSound from '../../../../public/sound/invite.ogg';
  import { notificationPermission, setFavicon } from '../../utils/dom';
@@ -2527,7 +2527,7 @@ index 84eecf7..a2922a6 100644
                <Box direction="Column" gap="400" style={{ padding: config.space.S400 }}>
                  <Text>
 -                  Unable to connect to the homeserver. The homeserver or your internet connection may be down.
-+                  Unable to connect to Raye Community. The server or your internet connection may be down.
++                  Unable to connect to Slate Community. The server or your internet connection may be down.
                  </Text>
                  <Button variant="Critical" onClick={retry}>
                    <Text as="span" size="B400">
@@ -2556,7 +2556,7 @@ index 6a25392..13dd68d 100644
 +import { Box, Text, toRem } from 'folds';
  import { Page, PageHero, PageHeroSection } from '../../components/page';
 -import CinnySVG from '../../../../public/res/svg/cinny.svg';
-+import RayeLogo from '../../../../public/raye-logo.png';
++import SlateLogo from '../../../../public/slate-logo.png';
  
  export function WelcomePage() {
    return (
@@ -2572,8 +2572,8 @@ index 6a25392..13dd68d 100644
            <PageHero
 -            icon={<img width="70" height="70" src={CinnySVG} alt="Cinny Logo" />}
 -            title="Welcome to Cinny"
-+            icon={<img width="70" height="70" src={RayeLogo} alt="Raye Community" />}
-+            title="Raye Community"
++            icon={<img width="70" height="70" src={SlateLogo} alt="Slate Community" />}
++            title="Slate Community"
              subTitle={
 -              <span>
 -                Yet another matrix client.{' '}
@@ -3023,7 +3023,7 @@ index 498d4f7..7c401ee 100644
    window.localStorage.clear();
 -  window.location.reload();
 +  try {
-+    window.sessionStorage.setItem('raye_community_signed_out', '1');
++    window.sessionStorage.setItem('slate_community_signed_out', '1');
 +  } catch {
 +    // ignore storage errors
 +  }

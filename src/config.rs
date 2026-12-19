@@ -17,7 +17,7 @@ pub struct Config {
     /// The public half of the key the account server signs tickets with.
     pub ticket_key: VerifyingKey,
     pub matrix_key: Option<SigningKey>,
-    /// Internal Matrix homeserver URL (loopback) for server-side Raye Account profile sync.
+    /// Internal Matrix homeserver URL (loopback) for server-side Slate Account profile sync.
     pub matrix_homeserver: String,
     /// Matrix server_name domain for user ID verification.
     pub matrix_domain: String,
@@ -62,43 +62,43 @@ impl Config {
                 Err(format!("{k}: {u} is not https (or loopback)"))
             }
         };
-        let staff = match var("RAYE_COMMUNITY_STAFF") {
+        let staff = match var("SLATE_COMMUNITY_STAFF") {
             None => vec![],
             Some(s) => s
                 .split(',')
-                .map(|p| p.trim().parse::<Uuid>().map_err(|e| format!("RAYE_COMMUNITY_STAFF: {e}")))
+                .map(|p| p.trim().parse::<Uuid>().map_err(|e| format!("SLATE_COMMUNITY_STAFF: {e}")))
                 .collect::<Result<_, _>>()?,
         };
-        let matrix_key = var("RAYE_COMMUNITY_MATRIX_SEED")
+        let matrix_key = var("SLATE_COMMUNITY_MATRIX_SEED")
             .map(|seed| {
                 let bytes = URL_SAFE_NO_PAD.decode(seed.trim())
-                    .map_err(|_| "RAYE_COMMUNITY_MATRIX_SEED: invalid base64url")?;
+                    .map_err(|_| "SLATE_COMMUNITY_MATRIX_SEED: invalid base64url")?;
                 let bytes = bytes.try_into()
-                    .map_err(|_| "RAYE_COMMUNITY_MATRIX_SEED: expected 32 bytes")?;
+                    .map_err(|_| "SLATE_COMMUNITY_MATRIX_SEED: expected 32 bytes")?;
                 Ok::<_, &str>(SigningKey::from_bytes(&bytes))
             })
             .transpose()?;
         Ok(Config {
-            database_url: need("RAYE_COMMUNITY_DATABASE_URL")?,
-            listen: var("RAYE_COMMUNITY_LISTEN")
+            database_url: need("SLATE_COMMUNITY_DATABASE_URL")?,
+            listen: var("SLATE_COMMUNITY_LISTEN")
                 .unwrap_or_else(|| "127.0.0.1:8790".into())
                 .parse()
-                .map_err(|e| format!("RAYE_COMMUNITY_LISTEN: {e}"))?,
-            base_url: url("RAYE_COMMUNITY_BASE_URL")?,
-            account_url: url("RAYE_COMMUNITY_ACCOUNT_URL")?,
-            ticket_key: parse_public_key(&need("RAYE_COMMUNITY_TICKET_PUBKEY")?)
-                .map_err(|e| format!("RAYE_COMMUNITY_TICKET_PUBKEY: {e}"))?,
-            trust_proxy: matches!(var("RAYE_COMMUNITY_TRUST_PROXY").as_deref(), Some("1" | "true" | "yes")),
+                .map_err(|e| format!("SLATE_COMMUNITY_LISTEN: {e}"))?,
+            base_url: url("SLATE_COMMUNITY_BASE_URL")?,
+            account_url: url("SLATE_COMMUNITY_ACCOUNT_URL")?,
+            ticket_key: parse_public_key(&need("SLATE_COMMUNITY_TICKET_PUBKEY")?)
+                .map_err(|e| format!("SLATE_COMMUNITY_TICKET_PUBKEY: {e}"))?,
+            trust_proxy: matches!(var("SLATE_COMMUNITY_TRUST_PROXY").as_deref(), Some("1" | "true" | "yes")),
             staff,
             matrix_key,
-            matrix_homeserver: var("RAYE_COMMUNITY_MATRIX_HOMESERVER")
+            matrix_homeserver: var("SLATE_COMMUNITY_MATRIX_HOMESERVER")
                 .unwrap_or_else(|| "http://127.0.0.1:8008".into())
                 .trim_end_matches('/')
                 .to_owned(),
-            matrix_domain: var("RAYE_COMMUNITY_MATRIX_DOMAIN")
-                .unwrap_or_else(|| "rayelinux.com".into()),
-            matrix_admin_token: var("RAYE_MATRIX_ADMIN_TOKEN"),
-            matrix_rooms_script: var("RAYE_MATRIX_ROOMS_SCRIPT"),
+            matrix_domain: var("SLATE_COMMUNITY_MATRIX_DOMAIN")
+                .unwrap_or_else(|| "slateos.invalid".into()),
+            matrix_admin_token: var("SLATE_MATRIX_ADMIN_TOKEN"),
+            matrix_rooms_script: var("SLATE_MATRIX_ROOMS_SCRIPT"),
         })
     }
 }

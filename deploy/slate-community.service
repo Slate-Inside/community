@@ -1,15 +1,15 @@
-# Raye Community server. Example unit for the VM that will host it; the
-# settings go in /etc/raye-community/server.env (0600, see server.env.example).
+# Slate Community server. Example unit for the VM that will host it; the
+# settings go in /etc/slate-community/server.env (0600, see server.env.example).
 [Unit]
-Description=Raye Community chat server
+Description=Slate Community chat server
 After=network-online.target postgresql.service
 Wants=network-online.target
 
 [Service]
-User=raye-community
-Group=raye-community
-EnvironmentFile=/etc/raye-community/server.env
-ExecStart=/usr/local/bin/raye-community
+User=slate-community
+Group=slate-community
+EnvironmentFile=/etc/slate-community/server.env
+ExecStart=/usr/local/bin/slate-community
 Restart=always
 RestartSec=5
 MemoryMax=512M

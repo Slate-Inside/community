@@ -1,8 +1,8 @@
 "use strict";
 
 function defaultChannelHash(uid) {
-  const domain = uid && uid.includes(":") ? uid.slice(uid.indexOf(":") + 1) : "rayelinux.com";
-  const spaceAlias = encodeURIComponent("#raye-linux:" + domain);
+  const domain = uid && uid.includes(":") ? uid.slice(uid.indexOf(":") + 1) : "slateos.invalid";
+  const spaceAlias = encodeURIComponent("#slateos:" + domain);
   const generalAlias = encodeURIComponent("#general:" + domain);
   return "#/" + spaceAlias + "/" + generalAlias;
 }
@@ -25,7 +25,7 @@ function isRememberableChannel(h) {
   if (!h || isBlockedRoute(h)) return false;
   // Space channel route: #/<space>/<room> (at least two path segments)
   const parts = h.replace(/^#\/?/, "").split("/").filter(Boolean);
-  return parts.length >= 2 && (parts[0].includes("raye-linux") || parts[0].startsWith("!"));
+  return parts.length >= 2 && (parts[0].includes("slateos") || parts[0].startsWith("!"));
 }
 
 function openSignIn() {
@@ -36,7 +36,7 @@ function openSignIn() {
     return false;
   }
   const uid = localStorage.getItem("cinny_user_id") || "";
-  const lastKey = "raye_last_channel:" + uid;
+  const lastKey = "slate_last_channel:" + uid;
   const h = location.hash || "";
 
   if (isRememberableChannel(h)) {
@@ -46,7 +46,7 @@ function openSignIn() {
     return true;
   }
 
-  // Route generic Cinny landing / explore / create / inbox paths straight to the last channel in Raye Community.
+  // Route generic Cinny landing / explore / create / inbox paths straight to the last channel in Slate Community.
   if (isBlockedRoute(h)) {
     const saved = localStorage.getItem(lastKey);
     const target = saved && isRememberableChannel(saved) ? saved : defaultChannelHash(uid);
@@ -55,7 +55,7 @@ function openSignIn() {
   return true;
 }
 
-// Auto-accept official Raye Community invites (staff rooms, beta rooms, private tickets)
+// Auto-accept official Slate Community invites (staff rooms, beta rooms, private tickets)
 // so staff & members never see pending invites.
 async function acceptOfficialInvites() {
   const token = localStorage.getItem("cinny_access_token");
@@ -83,8 +83,8 @@ async function acceptOfficialInvites() {
       const events = (invited[roomId] && invited[roomId].invite_state && invited[roomId].invite_state.events) || [];
       const official = events.some((ev) =>
         ev && typeof ev.sender === "string" &&
-        (ev.sender.startsWith("@raye-admin:") ||
-          ev.sender.startsWith("@raye-staff:") ||
+        (ev.sender.startsWith("@slate-admin:") ||
+          ev.sender.startsWith("@slate-staff:") ||
           ev.sender.startsWith("@provisioner:"))
       );
       if (!official) continue;
@@ -103,7 +103,7 @@ async function acceptOfficialInvites() {
   } catch { /* non-fatal */ }
 }
 
-// Keep avatar, display name, and roles automatically synced with Raye Account on every load.
+// Keep avatar, display name, and roles automatically synced with Slate Account on every load.
 async function keepProfileSynced() {
   const token = localStorage.getItem("cinny_access_token");
   const uid = localStorage.getItem("cinny_user_id");
@@ -113,7 +113,7 @@ async function keepProfileSynced() {
     if (!meRes.ok) return;
     const me = await meRes.json();
     if (!me || me.banned || !me.csrf) return;
-    const key = "raye_matrix_avatar_etag:" + uid;
+    const key = "slate_matrix_avatar_etag:" + uid;
     const prev = localStorage.getItem(key) || null;
     // Never pass a non-null previous_avatar_etag when the session has no avatar_etag,
     // so an older session can never wipe an already-synced Matrix avatar.
@@ -122,7 +122,7 @@ async function keepProfileSynced() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-raye-csrf": me.csrf,
+        "x-slate-csrf": me.csrf,
       },
       body: JSON.stringify({ matrix_token: token, previous_avatar_etag: safePrev }),
       cache: "no-store",
@@ -146,7 +146,7 @@ window.addEventListener("hashchange", openSignIn);
 
 // Mobile phone detection + browser-specific "Add to Home Screen" guide.
 (function initMobileInstallBanner() {
-  const DISMISS_KEY = "raye_a2hs_dismissed_until";
+  const DISMISS_KEY = "slate_a2hs_dismissed_until";
   const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
   function isStandalone() {
@@ -273,7 +273,7 @@ window.addEventListener("hashchange", openSignIn);
       default:
         return isFr
           ? "Ouvrez le menu de votre navigateur et sélectionnez « Ajouter à l'écran d'accueil » pour l'utiliser comme une app."
-          : "Open your browser menu and choose \"Add to Home screen\" to use Raye Community like an app.";
+          : "Open your browser menu and choose \"Add to Home screen\" to use Slate Community like an app.";
     }
   }
 
@@ -298,33 +298,33 @@ window.addEventListener("hashchange", openSignIn);
   });
 
   window.addEventListener("appinstalled", () => {
-    const el = document.getElementById("raye-a2hs-banner");
+    const el = document.getElementById("slate-a2hs-banner");
     if (el) el.remove();
   });
 
   function mountBanner() {
-    if (document.getElementById("raye-a2hs-banner")) return;
+    if (document.getElementById("slate-a2hs-banner")) return;
     if (!document.body) return;
 
     const isFr = (navigator.language || "").toLowerCase().startsWith("fr");
     const instructions = getInstructions(info, isFr);
 
     const banner = document.createElement("div");
-    banner.id = "raye-a2hs-banner";
+    banner.id = "slate-a2hs-banner";
     banner.setAttribute("role", "region");
-    banner.setAttribute("aria-label", isFr ? "Installer Raye Community" : "Install Raye Community");
+    banner.setAttribute("aria-label", isFr ? "Installer Slate Community" : "Install Slate Community");
     Object.assign(banner.style, {
       position: "fixed",
       left: "12px",
       right: "12px",
       bottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
       zIndex: "2147483647",
-      background: "linear-gradient(135deg, #1b1926 0%, #14131c 100%)",
-      border: "1px solid rgba(141, 85, 255, 0.45)",
+      background: "linear-gradient(135deg, #1a1b1c 0%, #141415 100%)",
+      border: "1px solid rgba(116, 122, 135, 0.45)",
       borderRadius: "14px",
       padding: "12px 14px",
       boxShadow: "0 12px 32px rgba(0, 0, 0, 0.55)",
-      color: "#f2f1f5",
+      color: "#f1f2f2",
       fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       display: "flex",
       alignItems: "flex-start",
@@ -332,8 +332,8 @@ window.addEventListener("hashchange", openSignIn);
     });
 
     const icon = document.createElement("img");
-    icon.src = "/cinny/raye-logo.png";
-    icon.alt = "Raye Community";
+    icon.src = "/cinny/slate-logo.png";
+    icon.alt = "Slate Community";
     Object.assign(icon.style, {
       width: "38px",
       height: "38px",
@@ -350,8 +350,8 @@ window.addEventListener("hashchange", openSignIn);
 
     const title = document.createElement("div");
     title.textContent = isFr
-      ? `Installer Raye Community (${info.browserLabel})`
-      : `Add Raye Community to Home Screen (${info.browserLabel})`;
+      ? `Installer Slate Community (${info.browserLabel})`
+      : `Add Slate Community to Home Screen (${info.browserLabel})`;
     Object.assign(title.style, {
       fontWeight: "700",
       fontSize: "13.5px",
@@ -365,7 +365,7 @@ window.addEventListener("hashchange", openSignIn);
     Object.assign(desc.style, {
       fontSize: "12.5px",
       lineHeight: "1.4",
-      color: "#c8c5d6",
+      color: "#c6c7c9",
     });
 
     const actions = document.createElement("div");
@@ -383,7 +383,7 @@ window.addEventListener("hashchange", openSignIn);
       display: deferredPrompt ? "inline-flex" : "none",
       alignItems: "center",
       justifyContent: "center",
-      background: "#7b3cff",
+      background: "#666b77",
       color: "#ffffff",
       border: "none",
       borderRadius: "8px",
@@ -411,7 +411,7 @@ window.addEventListener("hashchange", openSignIn);
     Object.assign(closeBtn.style, {
       background: "transparent",
       border: "none",
-      color: "#9d99b0",
+      color: "#9b9c9e",
       fontSize: "20px",
       lineHeight: "1",
       padding: "2px 4px",
@@ -441,7 +441,7 @@ window.addEventListener("hashchange", openSignIn);
   }
 })();
 
-// Notify open web, PWA, and desktop clients whenever a new Raye Community build is deployed.
+// Notify open web, PWA, and desktop clients whenever a new Slate Community build is deployed.
 (function initUpdateNotifier() {
   const CHECK_INTERVAL_MS = 3 * 60 * 1000;
   let initialBuild = null;
@@ -462,12 +462,12 @@ window.addEventListener("hashchange", openSignIn);
     if (shownForBuild === newBuild || !document.body) return;
     shownForBuild = newBuild;
 
-    const existing = document.getElementById("raye-update-toast");
+    const existing = document.getElementById("slate-update-toast");
     if (existing) existing.remove();
 
     const isFr = (navigator.language || "").toLowerCase().startsWith("fr");
     const toast = document.createElement("div");
-    toast.id = "raye-update-toast";
+    toast.id = "slate-update-toast";
     toast.setAttribute("role", "status");
     Object.assign(toast.style, {
       position: "fixed",
@@ -475,12 +475,12 @@ window.addEventListener("hashchange", openSignIn);
       left: "50%",
       transform: "translateX(-50%)",
       zIndex: "2147483647",
-      background: "linear-gradient(135deg, #211b33 0%, #161421 100%)",
-      border: "1px solid rgba(141, 85, 255, 0.65)",
+      background: "linear-gradient(135deg, #1e1f20 0%, #151617 100%)",
+      border: "1px solid rgba(116, 122, 135, 0.65)",
       borderRadius: "999px",
       padding: "8px 10px 8px 14px",
       boxShadow: "0 10px 28px rgba(0, 0, 0, 0.55)",
-      color: "#f2f1f5",
+      color: "#f1f2f2",
       fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       fontSize: "13px",
       display: "flex",
@@ -491,15 +491,15 @@ window.addEventListener("hashchange", openSignIn);
 
     const msg = document.createElement("span");
     msg.textContent = isFr
-      ? "Mise à jour Raye Community disponible"
-      : "Raye Community update available";
+      ? "Mise à jour Slate Community disponible"
+      : "Slate Community update available";
     msg.style.fontWeight = "600";
 
     const reloadBtn = document.createElement("button");
     reloadBtn.type = "button";
     reloadBtn.textContent = isFr ? "Actualiser" : "Reload";
     Object.assign(reloadBtn.style, {
-      background: "#7b3cff",
+      background: "#666b77",
       color: "#ffffff",
       border: "none",
       borderRadius: "999px",
@@ -520,7 +520,7 @@ window.addEventListener("hashchange", openSignIn);
     Object.assign(closeBtn.style, {
       background: "transparent",
       border: "none",
-      color: "#9d99b0",
+      color: "#9b9c9e",
       fontSize: "18px",
       lineHeight: "1",
       padding: "0 4px",
@@ -557,7 +557,7 @@ window.addEventListener("hashchange", openSignIn);
 
 // Crisp notification ping + mobile Service Worker Notification shim (Android Chrome & iOS PWA).
 (function initNotificationPing() {
-  const isDesktopApp = (navigator.userAgent || "").includes("RayeCommunityDesktop");
+  const isDesktopApp = (navigator.userAgent || "").includes("SlateCommunityDesktop");
   let pingAudio = null;
   let lastPingAt = 0;
 
@@ -619,11 +619,11 @@ window.addEventListener("hashchange", openSignIn);
   const NativeNotification = window.Notification;
   if (typeof NativeNotification !== "function") return;
 
-  function RayeNotification(title, options) {
+  function SlateNotification(title, options) {
     const opts = Object.assign(
       {
-        icon: "/cinny/raye-logo.png",
-        badge: "/cinny/raye-logo.png",
+        icon: "/cinny/slate-logo.png",
+        badge: "/cinny/slate-logo.png",
         vibrate: [80, 40, 80],
         renotify: true,
         silent: false,
@@ -647,14 +647,14 @@ window.addEventListener("hashchange", openSignIn);
       };
     }
   }
-  RayeNotification.prototype = NativeNotification.prototype;
-  Object.defineProperty(RayeNotification, "permission", {
+  SlateNotification.prototype = NativeNotification.prototype;
+  Object.defineProperty(SlateNotification, "permission", {
     get() { return NativeNotification.permission; },
   });
-  RayeNotification.requestPermission = function (cb) {
+  SlateNotification.requestPermission = function (cb) {
     return NativeNotification.requestPermission(cb);
   };
   try {
-    window.Notification = RayeNotification;
+    window.Notification = SlateNotification;
   } catch { /* ignore */ }
 })();

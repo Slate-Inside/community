@@ -1150,7 +1150,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "raye-community"
+name = "slate-community"
 version = "0.1.0"
 dependencies = [
  "axum",

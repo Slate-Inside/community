@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A real run of Raye Community with two test Raye accounts, against the
+"""A real run of Slate Community with two test Slate accounts, against the
 real account server and the real community server (tools/essai-local.sh
 starts both). Python standard library only, a small WebSocket client
 included. Prints one line per check and exits 1 on the first failure.
@@ -90,7 +90,7 @@ def last_mail(to, after):
 def sign_up(b, email, name):
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-    q = urllib.parse.urlencode({"response_type": "code", "client_id": "raye-desktop", "redirect_uri": "http://127.0.0.1:50123/callback",
+    q = urllib.parse.urlencode({"response_type": "code", "client_id": "slate-desktop", "redirect_uri": "http://127.0.0.1:50123/callback",
                                 "state": "state-0123456789abcdef", "code_challenge": challenge, "code_challenge_method": "S256", "screen": "signup"})
     s, _, page = b.req("GET", f"{ACCOUNT}/oauth/authorize?{q}")
     t0 = time.time() - 1
@@ -143,7 +143,7 @@ def community_sign_in(b):
 
 
 def api(b, me, method, path, body=None):
-    h = {"X-Raye-CSRF": me["csrf"], "Origin": COMMUNITY}
+    h = {"X-Slate-CSRF": me["csrf"], "Origin": COMMUNITY}
     s, _, raw = b.req(method, f"{COMMUNITY}{path}", body, h)
     try:
         return s, json.loads(raw)
@@ -221,7 +221,7 @@ def main():
     a, b = Browser(), Browser()
     sign_up(a, "ana@example.test", "Ana Test")
     sign_up(b, "ben@example.test", "Ben Test")
-    ok("two Raye test accounts created and confirmed")
+    ok("two Slate test accounts created and confirmed")
     web_sign_in(a, "ana@example.test")
     web_sign_in(b, "ben@example.test")
     ok("both signed in on the account website")
@@ -229,8 +229,8 @@ def main():
     me_b, _ = community_sign_in(b)
     if me_a["name"] != "Ana Test" or me_b["name"] != "Ben Test":
         fail(f"names {me_a['name']} / {me_b['name']}")
-    ok(f"signed in to Raye Community with the Raye account: {me_a['name']} ({me_a['role']}), {me_b['name']} ({me_b['role']})")
-    # The owner names staff in RAYE_COMMUNITY_STAFF; for this run, Ana's
+    ok(f"signed in to Slate Community with the Slate account: {me_a['name']} ({me_a['role']}), {me_b['name']} ({me_b['role']})")
+    # The owner names staff in SLATE_COMMUNITY_STAFF; for this run, Ana's
     # role is set in the test database (the config path has its own test).
     subprocess.run(["psql", os.environ["ESSAI_COMMUNITY_DB"], "-qc",
                     f"UPDATE members SET role = 'staff' WHERE account_id = '{me_a['id']}'"], check=True)
@@ -292,7 +292,7 @@ def main():
     s, _ = api(a, me_a, "POST", f"/api/mod/users/{me_b['id']}/unmute")
     if SHOT:
         api(b, me_b, "POST", f"/api/channels/{general}/messages", {"body": "Hello from Ben, back from mute."})
-        api(a, me_a, "POST", f"/api/channels/{general}/messages", {"body": "Welcome to the Raye Community beta!\nPlain text only, <i>no markup</i>."})
+        api(a, me_a, "POST", f"/api/channels/{general}/messages", {"body": "Welcome to the Slate Community beta!\nPlain text only, <i>no markup</i>."})
         screenshot(a, SHOT)
         ok(f"page drawn in a real browser: {SHOT}")
     s, _ = api(a, me_a, "POST", f"/api/mod/users/{me_b['id']}/ban", {"minutes": 60, "reason": "test ban"})
@@ -355,7 +355,7 @@ def screenshot(b, path):
         with open(path, "wb") as f:
             f.write(base64.b64decode(shot["data"]))
         text = call("Runtime.evaluate", expression="document.body.innerText", returnByValue=True)["result"]["value"]
-        if "Welcome to the Raye Community beta!" not in text or "<i>no markup</i>" not in text or "Live" not in text:
+        if "Welcome to the Slate Community beta!" not in text or "<i>no markup</i>" not in text or "Live" not in text:
             fail("the page in the browser does not show the chat: " + text[:300])
     finally:
         proc.terminate()

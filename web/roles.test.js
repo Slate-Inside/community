@@ -1,6 +1,6 @@
 // Tests for role and badge display in web/app.js:
 // - beside a name (messages and sidebar): only the single highest role/badge,
-//   never rendering "Raye Team" or "Moderator" twice;
+//   never rendering "Slate Team" or "Moderator" twice;
 // - opened profile dialog: every distinct role/badge in explicit highest-first
 //   order, deduplicated;
 // - badges never grant moderation UI permissions.
@@ -158,7 +158,7 @@ async function bootApp({ lang = "en-CA", me, messages = [], users = {} }) {
   const context = vm.createContext({
     document,
     navigator: { language: lang },
-    location: { protocol: "https:", host: "community.rayelinux.com", pathname: "/", search: "", hash: "", href: "" },
+    location: { protocol: "https:", host: "community.slateos.invalid", pathname: "/", search: "", hash: "", href: "" },
     history: { replaceState() {} },
     sessionStorage: { getItem: () => null, removeItem() {} },
     URLSearchParams,
@@ -196,12 +196,12 @@ test("beside a message author name, only the single highest role or badge is sho
     lang: "en-CA",
     me: { id: "u-me", name: "Viewer", role: "member", badges: [], csrf: "tok" },
     messages: [
-      makeMessage(1, { id: "u-staff", name: "Alex", role: "staff", badges: ["raye-team", "developer", "og-tester"] }),
+      makeMessage(1, { id: "u-staff", name: "Alex", role: "staff", badges: ["slate-team", "developer", "og-tester"] }),
       makeMessage(2, { id: "u-mod", name: "Sam", role: "moderator", badges: ["moderator", "beta-tester"] }),
       makeMessage(3, { id: "u-dev", name: "Jo", role: "member", badges: ["beta-tester", "translator", "developer"] }),
       makeMessage(4, { id: "u-og", name: "Pat", role: "member", badges: ["beta-tester", "og-tester"] }),
       makeMessage(5, { id: "u-plain", name: "Kim", role: "member", badges: [] }),
-      makeMessage(6, { id: "u-admin", name: "Root", role: "admin", badges: ["raye-team", "moderator", "developer"] }),
+      makeMessage(6, { id: "u-admin", name: "Root", role: "admin", badges: ["slate-team", "moderator", "developer"] }),
       makeMessage(7, { id: "u-dirty", name: "Max", role: "member", badges: ["<b>xss</b>", "unknown", "designer"] }),
     ],
   });
@@ -210,7 +210,7 @@ test("beside a message author name, only the single highest role or badge is sho
   assert.equal(articles.length, 7);
 
   const byId = new Map(articles.map((a) => [a.getAttribute("data-id"), a.find((n) => hasClass(n, "meta"))]));
-  assert.deepEqual(chipTexts(byId.get("1")), ["Raye Team"], "staff + raye-team + badges shows only Raye Team once");
+  assert.deepEqual(chipTexts(byId.get("1")), ["Slate Team"], "staff + slate-team + badges shows only Slate Team once");
   assert.deepEqual(chipTexts(byId.get("2")), ["Moderator"], "moderator + moderator badge shows only Moderator once");
   assert.deepEqual(chipTexts(byId.get("3")), ["Developer"], "member with multiple badges shows only highest badge");
   assert.deepEqual(chipTexts(byId.get("4")), ["OG Tester"], "og-tester outranks beta-tester");
@@ -219,12 +219,12 @@ test("beside a message author name, only the single highest role or badge is sho
   assert.deepEqual(chipTexts(byId.get("7")), ["Designer"], "unknown/markup badges are ignored");
 });
 
-test("opening a profile shows all distinct roles and badges in explicit highest-first order without repeating Raye Team", async () => {
+test("opening a profile shows all distinct roles and badges in explicit highest-first order without repeating Slate Team", async () => {
   const staffUser = {
     id: "u-staff",
     name: "Alex",
     role: "staff",
-    badges: ["og-tester", "raye-team", "translator", "developer"],
+    badges: ["og-tester", "slate-team", "translator", "developer"],
     member_since: "2026-11-01T00:00:00Z",
     friend: "none",
   };
@@ -256,11 +256,11 @@ test("opening a profile shows all distinct roles and badges in explicit highest-
   const staffDialog = dialogs[0];
   assert.deepEqual(
     chipTexts(staffDialog),
-    ["Raye Team", "Developer", "Translator", "OG Tester"],
-    "profile lists every distinct role and badge in highest-first order, deduplicating staff/raye-team",
+    ["Slate Team", "Developer", "Translator", "OG Tester"],
+    "profile lists every distinct role and badge in highest-first order, deduplicating staff/slate-team",
   );
   const sub = staffDialog.find((n) => n.tagName === "P" && hasClass(n, "sub"));
-  assert.ok(!sub.textContent.includes("Raye Team"), "subtitle does not repeat Raye Team when already shown as a chip");
+  assert.ok(!sub.textContent.includes("Slate Team"), "subtitle does not repeat Slate Team when already shown as a chip");
   staffDialog.close();
 
   // Open plain member profile
@@ -274,19 +274,19 @@ test("opening a profile shows all distinct roles and badges in explicit highest-
   assert.ok(plainSub.textContent.includes("Member"), "plain member profile still shows Member in subtitle");
 });
 
-test("French locale keeps Raye Team deduplicated and orders translated chips properly", async () => {
+test("French locale keeps Slate Team deduplicated and orders translated chips properly", async () => {
   const { appRoot, body } = await bootApp({
     lang: "fr-CA",
     me: { id: "u-me", name: "Moi", role: "member", badges: ["beta-tester", "designer"], csrf: "tok" },
     messages: [
-      makeMessage(1, { id: "u-staff", name: "Alex", role: "staff", badges: ["raye-team", "og-tester", "developer"] }),
+      makeMessage(1, { id: "u-staff", name: "Alex", role: "staff", badges: ["slate-team", "og-tester", "developer"] }),
     ],
     users: {
       "u-staff": {
         id: "u-staff",
         name: "Alex",
         role: "staff",
-        badges: ["raye-team", "og-tester", "developer"],
+        badges: ["slate-team", "og-tester", "developer"],
         member_since: "2026-11-01T00:00:00Z",
         friend: "none",
       },
@@ -297,26 +297,26 @@ test("French locale keeps Raye Team deduplicated and orders translated chips pro
   const meBar = appRoot.find((n) => hasClass(n, "me"));
   assert.deepEqual(chipTexts(meBar), ["Designer"]);
 
-  // Message header shows only Raye Team (not Raye Team + Équipe Raye)
+  // Message header shows only Slate Team (not Slate Team + Équipe Slate)
   const meta = appRoot.find((n) => hasClass(n, "meta"));
-  assert.deepEqual(chipTexts(meta), ["Raye Team"]);
+  assert.deepEqual(chipTexts(meta), ["Slate Team"]);
 
   // Opened profile shows deduplicated French labels in order
   appRoot.find((n) => n.tagName === "BUTTON" && hasClass(n, "author")).dispatch("click");
   await flush();
   const dlg = body.find((n) => n.tagName === "DIALOG");
-  assert.deepEqual(chipTexts(dlg), ["Raye Team", "Développeur", "Testeur de la première heure"]);
+  assert.deepEqual(chipTexts(dlg), ["Slate Team", "Développeur", "Testeur de la première heure"]);
 });
 
 test("badges never grant moderation UI permissions", async () => {
   const { appRoot } = await bootApp({
     lang: "en-CA",
-    me: { id: "u-me", name: "FakeMod", role: "member", badges: ["raye-team", "moderator"], csrf: "tok" },
+    me: { id: "u-me", name: "FakeMod", role: "member", badges: ["slate-team", "moderator"], csrf: "tok" },
     messages: [],
   });
 
   const modButtons = appRoot.findAll((n) => n.tagName === "BUTTON" && n.textContent === "Moderation");
-  assert.equal(modButtons.length, 0, "a member with moderator/raye-team badges must not get moderation UI");
+  assert.equal(modButtons.length, 0, "a member with moderator/slate-team badges must not get moderation UI");
 });
 
 test("web/app.js never introduces unsafe HTML sinks", () => {

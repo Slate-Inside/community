@@ -1,5 +1,5 @@
-// Where a link may open from the Raye Community window: the chat and the
-// Raye account sign-in stay in the window, every other web page goes to
+// Where a link may open from the Slate Community window: the chat and the
+// Slate account sign-in stay in the window, every other web page goes to
 // the browser, and anything that is not a web page is refused.
 .pragma library
 

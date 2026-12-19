@@ -1,4 +1,4 @@
-"""Comprehensive unit & integration tests for Raye Community Matrix bots and room provisioning."""
+"""Comprehensive unit & integration tests for Slate Community Matrix bots and room provisioning."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from bots.store import BotStore
 class FakeMatrixClient:
     """In-memory Matrix homeserver double for testing bots without a live server."""
 
-    def __init__(self, user_id: str, domain: str = "rayelinux.com"):
+    def __init__(self, user_id: str, domain: str = "slateos.invalid"):
         self.homeserver = "http://127.0.0.1:8008"
         self.domain = domain
         self.user_id = user_id
@@ -155,11 +155,11 @@ class FakeMatrixClient:
 
 
 def test_markdown_to_html_escapes_and_formats():
-    rendered = markdown_to_html("# Title\n\n- **Bold** & `<code>` https://rayelinux.com\n\n<script>x</script>")
+    rendered = markdown_to_html("# Title\n\n- **Bold** & `<code>` https://slateos.invalid\n\n<script>x</script>")
     assert "<h2>Title</h2>" in rendered
     assert "<strong>Bold</strong>" in rendered
     assert "<code>&lt;code&gt;</code>" in rendered
-    assert '<a href="https://rayelinux.com">https://rayelinux.com</a>' in rendered
+    assert '<a href="https://slateos.invalid">https://slateos.invalid</a>' in rendered
     assert "<script>" not in rendered
 
 
@@ -168,7 +168,7 @@ def test_sign_matrix_jwt_verifies_ed25519():
 
     seed = bytes(range(32))
     seed_b64 = base64.urlsafe_b64encode(seed).rstrip(b"=").decode()
-    token = sign_matrix_jwt(seed_b64, "raye-assistant")
+    token = sign_matrix_jwt(seed_b64, "slate-assistant")
     parts = token.split(".")
     assert len(parts) == 3
     pub = Ed25519PrivateKey.from_private_bytes(seed).public_key()
@@ -176,9 +176,9 @@ def test_sign_matrix_jwt_verifies_ed25519():
     pub.verify(base64.urlsafe_b64decode(sig_pad), f"{parts[0]}.{parts[1]}".encode())
     body_pad = parts[1] + "=" * (-len(parts[1]) % 4)
     claims = json.loads(base64.urlsafe_b64decode(body_pad))
-    assert claims["sub"] == "raye-assistant"
-    assert claims["aud"] == "raye-matrix"
-    assert claims["iss"] == "raye-community"
+    assert claims["sub"] == "slate-assistant"
+    assert claims["aud"] == "slate-matrix"
+    assert claims["iss"] == "slate-community"
 
 
 def test_parse_duration_and_mxid():
@@ -187,39 +187,39 @@ def test_parse_duration_and_mxid():
     assert parse_duration("7d") == 7 * 86400
     assert parse_duration("bad") is None
     assert parse_duration("1s") is None
-    assert normalize_mxid("@alice", "rayelinux.com") == "@alice:rayelinux.com"
-    assert normalize_mxid("alice", "rayelinux.com") == "@alice:rayelinux.com"
-    assert normalize_mxid("@alice:rayelinux.com", "rayelinux.com") == "@alice:rayelinux.com"
+    assert normalize_mxid("@alice", "slateos.invalid") == "@alice:slateos.invalid"
+    assert normalize_mxid("alice", "slateos.invalid") == "@alice:slateos.invalid"
+    assert normalize_mxid("@alice:slateos.invalid", "slateos.invalid") == "@alice:slateos.invalid"
 
 
 def test_strip_reply_fallback():
-    raw = "> <@raye-assistant:rayelinux.com> Hello!\n> More\n\nFollow up question"
+    raw = "> <@slate-assistant:slateos.invalid> Hello!\n> More\n\nFollow up question"
     assert strip_reply_fallback(raw) == "Follow up question"
 
 
-# ------------------------------------------------------------------ Raye Assistant
+# ------------------------------------------------------------------ Slate Assistant
 
 
 def test_assistant_kb_injection_and_triggers(tmp_path):
     async def run_test():
         kb_path = tmp_path / "support_kb.json"
         kb_path.write_text(json.dumps({
-            "site": "https://rayelinux.com",
+            "site": "https://slateos.invalid",
             "chunks": [
-                {"id": "faq:install", "lang": "en", "url": "/en/download/", "title": "Install Raye Linux",
-                 "text": "Download the ISO from rayelinux.com/en/download and flash it to USB."},
-                {"id": "faq:install-fr", "lang": "fr", "url": "/telecharger/", "title": "Installer Raye Linux",
-                 "text": "Téléchargez l'ISO sur rayelinux.com/telecharger et copiez-la sur clé USB."},
+                {"id": "faq:install", "lang": "en", "url": "/en/download/", "title": "Install SlateOS",
+                 "text": "Download the ISO from slateos.invalid/en/download and flash it to USB."},
+                {"id": "faq:install-fr", "lang": "fr", "url": "/telecharger/", "title": "Installer SlateOS",
+                 "text": "Téléchargez l'ISO sur slateos.invalid/telecharger et copiez-la sur clé USB."},
             ],
         }))
         facts_path = tmp_path / "support_facts.md"
-        facts_path.write_text("# maintainer comment\nRaye Linux 1.0 is out.\n")
+        facts_path.write_text("# maintainer comment\nSlateOS 1.0 is out.\n")
 
         seen_prompts = []
 
         async def fake_model(body):
             seen_prompts.append(body["messages"][0]["content"])
-            return {"message": {"content": "Flash the ISO using Settings or Balena Etcher. Visit https://rayelinux.com/en/download/"}, "done": True}
+            return {"message": {"content": "Flash the ISO using Settings or Balena Etcher. Visit https://slateos.invalid/en/download/"}, "done": True}
 
         brain = SupportBrain(fake_model, "test-model", facts_path=facts_path, kb_path=kb_path)
 
@@ -228,34 +228,34 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
         assert len(seen_prompts) == 0
 
         # Normal help question hits KB and returns clean answer
-        ans = await brain.answer("How do I install Raye Linux?", [])
-        assert "rayelinux.com/en/download/" in ans
-        assert "Install Raye Linux" in seen_prompts[0]
+        ans = await brain.answer("How do I install SlateOS?", [])
+        assert "slateos.invalid/en/download/" in ans
+        assert "Install SlateOS" in seen_prompts[0]
 
         # Matrix bot triggers: #help auto-replies, #general needs mention, thread preserves thread_root
-        client = FakeMatrixClient("@raye-assistant:rayelinux.com")
-        help_rid = client.add_room("help", {"@raye-alice:rayelinux.com"}, {})
-        gen_rid = client.add_room("general", {"@raye-alice:rayelinux.com"}, {})
-        dm_rid = client.add_room(None, {"@raye-alice:rayelinux.com"}, {}, join_rule="invite")
+        client = FakeMatrixClient("@slate-assistant:slateos.invalid")
+        help_rid = client.add_room("help", {"@slate-alice:slateos.invalid"}, {})
+        gen_rid = client.add_room("general", {"@slate-alice:slateos.invalid"}, {})
+        dm_rid = client.add_room(None, {"@slate-alice:slateos.invalid"}, {}, join_rule="invite")
 
         store = BotStore(tmp_path / "assistant.db")
-        bot = MatrixAssistantBot(client, store, brain, ignore_users={"@raye-staff:rayelinux.com"},
+        bot = MatrixAssistantBot(client, store, brain, ignore_users={"@slate-staff:slateos.invalid"},
                                  secret_tokens=(client.access_token,))
         await bot.resolve_rooms()
 
         # General chat without mention -> ignored
         await bot.handle_message(gen_rid, {
-            "event_id": "$m1", "sender": "@raye-alice:rayelinux.com",
+            "event_id": "$m1", "sender": "@slate-alice:slateos.invalid",
             "content": {"msgtype": "m.text", "body": "Hello everyone!"},
         })
         assert len(client.messages) == 0
 
         # #help thread -> auto replies inside thread!
         await bot.handle_message(help_rid, {
-            "event_id": "$m2", "sender": "@raye-alice:rayelinux.com",
+            "event_id": "$m2", "sender": "@slate-alice:slateos.invalid",
             "content": {
                 "msgtype": "m.text",
-                "body": "How do I install Raye Linux?",
+                "body": "How do I install SlateOS?",
                 "m.relates_to": {"rel_type": "m.thread", "event_id": "$root1"},
             },
         })
@@ -266,21 +266,21 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
 
         # Mention in #general -> replies!
         await bot.handle_message(gen_rid, {
-            "event_id": "$m3", "sender": "@raye-alice:rayelinux.com",
-            "content": {"msgtype": "m.text", "body": "@raye-assistant how do I install?"},
+            "event_id": "$m3", "sender": "@slate-alice:slateos.invalid",
+            "content": {"msgtype": "m.text", "body": "@slate-assistant how do I install?"},
         })
         assert len(client.messages) == 2
 
         # 1-on-1 DM -> replies!
         await bot.handle_message(dm_rid, {
-            "event_id": "$m4", "sender": "@raye-alice:rayelinux.com",
-            "content": {"msgtype": "m.text", "body": "How do I install Raye?"},
+            "event_id": "$m4", "sender": "@slate-alice:slateos.invalid",
+            "content": {"msgtype": "m.text", "body": "How do I install Slate?"},
         })
         assert len(client.messages) == 3
 
         # Staff bot messages are ignored (anti-loop)
         await bot.handle_message(help_rid, {
-            "event_id": "$m5", "sender": "@raye-staff:rayelinux.com",
+            "event_id": "$m5", "sender": "@slate-staff:slateos.invalid",
             "content": {"msgtype": "m.text", "body": "Ticket opened"},
         })
         assert len(client.messages) == 3
@@ -294,13 +294,13 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
 
 def test_tickets_and_moderation_lifecycle(tmp_path):
     async def run_test():
-        client = FakeMatrixClient("@raye-staff:rayelinux.com")
-        mod = "@raye-mod:rayelinux.com"
-        staff = "@raye-techoraye:rayelinux.com"
-        alice = "@raye-alice:rayelinux.com"
+        client = FakeMatrixClient("@slate-staff:slateos.invalid")
+        mod = "@slate-mod:slateos.invalid"
+        staff = "@slate-techoraye:slateos.invalid"
+        alice = "@slate-alice:slateos.invalid"
         powers = {staff: 75, mod: 50, alice: 0}
 
-        space = client.add_room("raye-linux", {staff, mod, alice}, powers)
+        space = client.add_room("slateos", {staff, mod, alice}, powers)
         support = client.add_room("support", {staff, mod, alice}, powers)
         general = client.add_room("general", {staff, mod, alice}, powers)
         client.add_room("tickets-space", {staff, mod}, {staff: 75, mod: 50})
@@ -312,7 +312,7 @@ def test_tickets_and_moderation_lifecycle(tmp_path):
         ann = client.add_room("announcements", {staff, mod, alice}, powers, events_default=75)
 
         store = BotStore(tmp_path / "staff.db")
-        bot = StaffBot(client, store, assistant_mxid="@raye-assistant:rayelinux.com")
+        bot = StaffBot(client, store, assistant_mxid="@slate-assistant:slateos.invalid")
         await bot.refresh_rooms()
 
         # 1. Alice opens a support ticket in #support
@@ -402,7 +402,7 @@ def test_tickets_and_moderation_lifecycle(tmp_path):
         assert len([m for m in client.messages if m["room_id"] == ann]) == before
         await bot.handle_message(cmd_room, {
             "event_id": "$m7", "sender": staff,
-            "content": {"msgtype": "m.text", "body": "!announce #announcements Raye Community on Matrix is live!"},
+            "content": {"msgtype": "m.text", "body": "!announce #announcements Slate Community on Matrix is live!"},
         })
         assert len([m for m in client.messages if m["room_id"] == ann]) == before + 1
 
@@ -437,10 +437,10 @@ def test_matrix_rooms_discord_parity_and_roles():
         assert required in room_aliases, f"Missing Discord parity room: {required}"
 
     # Power levels and private room access rules
-    assert mod.power_level_for("staff", [], localpart="raye-techoraye") == 100
+    assert mod.power_level_for("staff", [], localpart="slate-slateadmin") == 100
     assert mod.power_level_for("admin", []) == 90
     assert mod.power_level_for("staff", []) == 90
-    assert mod.power_level_for("member", ["raye-team"]) == 90
+    assert mod.power_level_for("member", ["slate-team"]) == 90
     assert mod.power_level_for("moderator", []) == 50
     assert mod.power_level_for("member", ["developer"]) == 40
     assert mod.power_level_for("member", ["translator"]) == 35

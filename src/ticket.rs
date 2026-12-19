@@ -1,6 +1,6 @@
 //! The ticket the account server hands over (see account/server/src/community.rs
 //! for the other half): "rc1." + b64url(payload) + "." + b64url(ed25519 signature
-//! over "raye-community-ticket-v1." + b64url(payload)).
+//! over "slate-community-ticket-v1." + b64url(payload)).
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
@@ -8,8 +8,8 @@ use ed25519_dalek::{Signature, VerifyingKey};
 use serde::Deserialize;
 use uuid::Uuid;
 
-pub const AUDIENCE: &str = "raye-community";
-pub const SIGNED_PREFIX: &str = "raye-community-ticket-v1.";
+pub const AUDIENCE: &str = "slate-community";
+pub const SIGNED_PREFIX: &str = "slate-community-ticket-v1.";
 /// Clocks of the two servers may differ a little.
 const SKEW_SECS: i64 = 30;
 /// Longer than the issuer's two minutes is refused, whatever it says.
@@ -31,7 +31,7 @@ pub struct Ticket {
     /// Badge ids of the account, shown next to the name.
     #[serde(default)]
     pub badges: Vec<String>,
-    /// Current Raye Account profile picture ETag, if the user has one.
+    /// Current Slate Account profile picture ETag, if the user has one.
     #[serde(default)]
     pub avatar_etag: Option<String>,
     /// Short-lived bearer token for `GET <account_url>/v1/community/avatar`.

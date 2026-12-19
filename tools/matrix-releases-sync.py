@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Auto-post new Raye Linux package & system updates to Matrix #release-notes.
+"""Auto-post new SlateOS package & system updates to Matrix #release-notes.
 
-Watches the signed Raye Linux APT Packages index and posts a clean changelog
-summary as @raye-staff whenever one or more packages are added or updated.
+Watches the signed SlateOS APT Packages index and posts a clean changelog
+summary as @slate-staff whenever one or more packages are added or updated.
 """
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s releas
 LOG = logging.getLogger("releases-sync")
 
 APT_URLS = [
-    os.environ.get("RAYE_APT_PACKAGES_URL", "https://dl.rayelinux.com/apt/dists/resolute/main/binary-amd64/Packages"),
-    "https://raye-linux.github.io/packages/dists/resolute/main/binary-amd64/Packages",
+    os.environ.get("SLATE_APT_PACKAGES_URL", "https://dl.slateos.invalid/apt/dists/resolute/main/binary-amd64/Packages"),
+    "https://slate-inside.github.io/packages/dists/resolute/main/binary-amd64/Packages",
 ]
-HOMESERVER = os.environ.get("RAYE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
-DOMAIN = os.environ.get("RAYE_MATRIX_DOMAIN", "rayelinux.com")
-ROOM_ALIAS = os.environ.get("RAYE_RELEASES_ROOM", "release-notes")
-STATE_DIR = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/raye-matrix-releases"))
+HOMESERVER = os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
+DOMAIN = os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid")
+ROOM_ALIAS = os.environ.get("SLATE_RELEASES_ROOM", "release-notes")
+STATE_DIR = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/slate-matrix-releases"))
 STATE_FILE = STATE_DIR / "state.json"
 
 
@@ -34,10 +34,10 @@ def read_token() -> str:
         p = Path(cred_dir) / "matrix-staff-token"
         if p.is_file():
             return p.read_text(encoding="utf-8").strip()
-    tok = os.environ.get("RAYE_MATRIX_BOT_TOKEN", "").strip()
+    tok = os.environ.get("SLATE_MATRIX_BOT_TOKEN", "").strip()
     if tok:
         return tok
-    return Path("/etc/raye-community/matrix-staff-token").read_text(encoding="utf-8").strip()
+    return Path("/etc/slate-community/matrix-staff-token").read_text(encoding="utf-8").strip()
 
 
 def fetch_packages() -> dict[str, str]:
@@ -45,14 +45,14 @@ def fetch_packages() -> dict[str, str]:
     raw = ""
     for url in APT_URLS:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "RayeCommunityReleases/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "SlateCommunityReleases/1.0"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 raw = resp.read().decode("utf-8", errors="replace")
             break
         except Exception as exc:
             last_err = exc
     if not raw:
-        raise RuntimeError(f"Failed to fetch Raye APT Packages index: {last_err}")
+        raise RuntimeError(f"Failed to fetch Slate APT Packages index: {last_err}")
 
     pkgs: dict[str, str] = {}
     for stanza in raw.strip().split("\n\n"):
@@ -86,7 +86,7 @@ def resolve_room(token: str) -> str:
 
 
 def post_update(token: str, room_id: str, changes: list[tuple[str, str | None, str]]) -> None:
-    lines = ["🚀 **Raye Linux Update Published**", ""]
+    lines = ["🚀 **SlateOS Update Published**", ""]
     for name, old_ver, new_ver in changes[:20]:
         if old_ver:
             lines.append(f"- `{name}`: `{old_ver}` → `{new_ver}`")
@@ -95,7 +95,7 @@ def post_update(token: str, room_id: str, changes: list[tuple[str, str | None, s
     if len(changes) > 20:
         lines.append(f"- *…and {len(changes) - 20} more packages*")
     lines.append("")
-    lines.append("Raye Update will install this automatically, or open **Settings → Updates** to check now.")
+    lines.append("Slate Update will install this automatically, or open **Settings → Updates** to check now.")
     body = "\n".join(lines)
 
     html_items = []
@@ -107,9 +107,9 @@ def post_update(token: str, room_id: str, changes: list[tuple[str, str | None, s
     if len(changes) > 20:
         html_items.append(f"<li><em>…and {len(changes) - 20} more packages</em></li>")
     html = (
-        "<p>🚀 <strong>Raye Linux Update Published</strong></p>"
+        "<p>🚀 <strong>SlateOS Update Published</strong></p>"
         f"<ul>{''.join(html_items)}</ul>"
-        "<p>Raye Update will install this automatically, or open <strong>Settings → Updates</strong> to check now.</p>"
+        "<p>Slate Update will install this automatically, or open <strong>Settings → Updates</strong> to check now.</p>"
     )
 
     txn = f"rel-{int(os.times().elapsed * 1000)}-{len(changes)}"

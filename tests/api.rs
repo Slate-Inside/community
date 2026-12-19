@@ -1,4 +1,4 @@
-//! The API, against a real PostgreSQL: signing in with a Raye account
+//! The API, against a real PostgreSQL: signing in with a Slate account
 //! ticket, messages, moderation, friends, and what must be refused.
 
 mod common;
@@ -43,15 +43,15 @@ async fn forged_expired_and_foreign_tickets_are_refused() {
         ("expired", ticket_with(id, "A", &state, |p| { p["iat"] = json!(now - 400); p["exp"] = json!(now - 280); })),
         ("from the future", ticket_with(id, "A", &state, |p| { p["iat"] = json!(now + 600); p["exp"] = json!(now + 700); })),
         ("too long-lived", ticket_with(id, "A", &state, |p| { p["exp"] = json!(now + 86400); })),
-        ("other audience", ticket_with(id, "A", &state, |p| { p["aud"] = json!("raye-store"); })),
+        ("other audience", ticket_with(id, "A", &state, |p| { p["aud"] = json!("slate-store"); })),
         ("garbage", "rc1.e30.AAAA".to_string()),
     ] {
         assert_eq!(app.exchange(&sc, &t).await.0, StatusCode::BAD_REQUEST, "{what}");
     }
     // Signed with another key.
     let body = base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD,
-        json!({"aud":"raye-community","sub":id,"name":"A","state":state,"iat":now,"exp":now+60,"nonce":"0123456789abcdefg"}).to_string());
-    let sig = SigningKey::from_bytes(&[1u8; 32]).sign(format!("raye-community-ticket-v1.{body}").as_bytes());
+        json!({"aud":"slate-community","sub":id,"name":"A","state":state,"iat":now,"exp":now+60,"nonce":"0123456789abcdefg"}).to_string());
+    let sig = SigningKey::from_bytes(&[1u8; 32]).sign(format!("slate-community-ticket-v1.{body}").as_bytes());
     let t = format!("rc1.{body}.{}", base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, sig.to_bytes()));
     assert_eq!(app.exchange(&sc, &t).await.0, StatusCode::BAD_REQUEST, "foreign key");
     let (n,): (i64,) = sqlx::query_as("SELECT count(*) FROM sessions").fetch_one(&app.pool).await.unwrap();
@@ -126,7 +126,7 @@ async fn writes_need_the_csrf_token_and_our_own_origin() {
     assert_eq!((s, e["error"].as_str()), (StatusCode::FORBIDDEN, Some("csrf")));
     let req = Request::post(&path)
         .header(header::COOKIE, &a.cookie)
-        .header("x-raye-csrf", &a.csrf)
+        .header("x-slate-csrf", &a.csrf)
         .header(header::ORIGIN, "https://evil.example")
         .header(header::CONTENT_TYPE, "application/json")
         .body(Body::from(json!({"body": "hi"}).to_string()))
@@ -144,7 +144,7 @@ async fn announcements_are_read_only_for_members() {
     let staff_id = Uuid::new_v4();
     let Some(app) = app_with(vec![staff_id]).await else { return };
     let m = app.sign_in("Ana").await;
-    let s = app.sign_in_as(staff_id, "Raye Team").await;
+    let s = app.sign_in_as(staff_id, "Slate Team").await;
     let path = format!("/api/channels/{}/messages", app.channel("announcements").await);
     assert_eq!(app.req(&m, Method::POST, &path, Some(json!({"body": "hi"}))).await.0, StatusCode::FORBIDDEN);
     assert_eq!(app.req(&s, Method::POST, &path, Some(json!({"body": "V1 is out"}))).await.0, StatusCode::OK);
@@ -215,7 +215,7 @@ async fn moderation_delete_report_mute_ban_and_the_log() {
     let on = |u: &User| format!("/api/mod/users/{}/ban", u.id);
     assert_eq!(app.req(&modr, Method::POST, &on(&other_mod), Some(json!({"minutes": 5}))).await.0, StatusCode::FORBIDDEN);
     assert_eq!(app.req(&modr, Method::POST, &on(&modr), Some(json!({"minutes": 5}))).await.0, StatusCode::BAD_REQUEST);
-    // (no role route at all: roles come from the Raye account)
+    // (no role route at all: roles come from the Slate account)
     assert_eq!(app.req(&modr, Method::POST, &format!("/api/staff/users/{}/role", ana.id), Some(json!({"role": "moderator"}))).await.0, StatusCode::NOT_FOUND);
 
     let (_, log) = app.req(&modr, Method::GET, "/api/mod/log", None).await;
@@ -232,7 +232,7 @@ async fn staff_bans_for_good_and_sets_roles_but_never_makes_staff() {
     let Some(app) = app_with(vec![staff_id]).await else { return };
     let s = app.sign_in_as(staff_id, "Owner").await;
     let ana = app.sign_in("Ana").await;
-    // Roles are not set here any more: they come from the Raye account.
+    // Roles are not set here any more: they come from the Slate account.
     let role = format!("/api/staff/users/{}/role", ana.id);
     for r in ["staff", "moderator"] {
         let (st, _) = app.req(&s, Method::POST, &role, Some(json!({"role": r}))).await;
@@ -311,7 +311,7 @@ async fn pages_are_served_with_a_strict_policy_and_build_no_html_from_data() {
 
 #[test]
 fn the_script_never_turns_data_into_markup() {
-    let js = raye_community::web::APP_JS;
+    let js = slate_community::web::APP_JS;
     for sink in ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "srcdoc"] {
         assert!(!js.contains(sink), "app.js uses {sink}");
     }
@@ -319,7 +319,7 @@ fn the_script_never_turns_data_into_markup() {
 }
 
 #[tokio::test]
-async fn the_role_and_the_badges_come_from_the_raye_account() {
+async fn the_role_and_the_badges_come_from_the_slate_account() {
     // Configured as staff here, but the account says member: the account wins.
     let id = Uuid::new_v4();
     let Some(app) = app_with(vec![id]).await else { return };
@@ -329,7 +329,7 @@ async fn the_role_and_the_badges_come_from_the_raye_account() {
     })
     .await;
     let (_, me) = app.req(&u, Method::GET, "/api/me", None).await;
-    assert_eq!(me["role"], "member", "the account decides, not RAYE_COMMUNITY_STAFF");
+    assert_eq!(me["role"], "member", "the account decides, not SLATE_COMMUNITY_STAFF");
     assert_eq!(me["badges"], json!(["og-tester", "beta-tester"]));
 
     // Made a moderator on the account site: a moderator at the next sign-in.
@@ -360,7 +360,7 @@ async fn the_role_and_the_badges_come_from_the_raye_account() {
     let u = app.sign_in_with(id, "Ana", |p| p["role"] = json!("king")).await;
     let (_, me) = app.req(&u, Method::GET, "/api/me", None).await;
     assert_eq!(me["role"], "member", "a role this server does not know is member, never the configuration's staff");
-    // Only a ticket from an account server older than roles falls back on RAYE_COMMUNITY_STAFF.
+    // Only a ticket from an account server older than roles falls back on SLATE_COMMUNITY_STAFF.
     let u = app.sign_in_as(id, "Ana").await;
     let (_, me) = app.req(&u, Method::GET, "/api/me", None).await;
     assert_eq!(me["role"], "staff");

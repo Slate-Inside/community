@@ -1,9 +1,9 @@
 [package]
-name = "raye-community"
+name = "slate-community"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Raye Community: the chat of Raye Linux, signed in with the Raye account"
+description = "Slate Community: the chat of SlateOS, signed in with the Slate account"
 
 [dependencies]
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "ws"] }

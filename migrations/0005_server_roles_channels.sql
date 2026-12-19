@@ -26,9 +26,9 @@ CREATE TABLE IF NOT EXISTS channel_overrides (
 );
 
 INSERT INTO server_roles (id, name, color, power_level, permissions, is_system) VALUES
-    ('raye-team',   'Raye Team',   '#7b3cff', 90, '{"administrator":true,"manage_channels":true,"manage_roles":true,"kick_ban":true,"manage_messages":true,"mention_everyone":true,"send_messages":true}'::jsonb, true),
+    ('slate-team',   'Slate Team',   '#666b77', 90, '{"administrator":true,"manage_channels":true,"manage_roles":true,"kick_ban":true,"manage_messages":true,"mention_everyone":true,"send_messages":true}'::jsonb, true),
     ('admin',       'Admin',       '#ef4444', 70, '{"administrator":true,"manage_channels":true,"manage_roles":true,"kick_ban":true,"manage_messages":true,"mention_everyone":true,"send_messages":true}'::jsonb, true),
-    ('bot',         'Bot',         '#8d55ff', 60, '{"manage_messages":true,"mention_everyone":true,"send_messages":true}'::jsonb, true),
+    ('bot',         'Bot',         '#747a87', 60, '{"manage_messages":true,"mention_everyone":true,"send_messages":true}'::jsonb, true),
     ('moderator',   'Moderator',   '#2ecc71', 50, '{"kick_ban":true,"manage_messages":true,"mention_everyone":true,"send_messages":true}'::jsonb, true),
     ('developer',   'Developer',   '#38bdf8', 40, '{"send_messages":true}'::jsonb, false),
     ('translator',  'Translator',  '#f59e0b', 35, '{"send_messages":true}'::jsonb, false),
@@ -36,6 +36,6 @@ INSERT INTO server_roles (id, name, color, power_level, permissions, is_system) 
     ('contributor', 'Contributor', '#06b6d4', 25, '{"send_messages":true}'::jsonb, false),
     ('beta-tester', 'Beta Tester', '#a855f7', 15, '{"send_messages":true}'::jsonb, false),
     ('og-tester',   'OG Tester',   '#eab308', 10, '{"send_messages":true}'::jsonb, false),
-    ('members',     'Members',     '#c8c5d6',  0, '{"send_messages":true}'::jsonb, true),
+    ('members',     'Members',     '#c6c7c9',  0, '{"send_messages":true}'::jsonb, true),
     ('muted',       'Muted',       '#888888', -1, '{"send_messages":false}'::jsonb, true)
 ON CONFLICT (id) DO NOTHING;

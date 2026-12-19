@@ -1,4 +1,4 @@
-// Raye Community on the desktop: the chat page in its own window, with its
+// Slate Community on the desktop: the chat page in its own window, with its
 // own saved sign-in. Loaded by the desktop launcher.
 import QtQuick
 import QtQuick.Controls
@@ -14,48 +14,48 @@ ApplicationWindow {
     minimumWidth: 420
     minimumHeight: 360
     visible: !Qt.application.arguments.includes("--background") || !desktop.hasTray()
-    title: "Raye Community"
-    color: "#111114"
+    title: "Slate Community"
+    color: "#111111"
 
-    readonly property string home: Nav.setting(Qt.application.arguments, "url", "https://community.rayelinux.com")
-    readonly property string account: Nav.setting(Qt.application.arguments, "account", "https://account.rayelinux.com")
+    readonly property string home: Nav.setting(Qt.application.arguments, "url", "https://community.slateos.invalid")
+    readonly property string account: Nav.setting(Qt.application.arguments, "account", "https://account.slateos.invalid")
     readonly property var allowed: [home, account]
     property bool failed: false
     property var notifications: ({})
-    property var rayeAccount: null
+    property var slateAccount: null
     property bool awaitingDesktopTicket: false
 
     function deliverDesktopTicket(ticket) {
         if (!win.awaitingDesktopTicket)
             return;
         win.awaitingDesktopTicket = false;
-        const js = "window.__rayeDesktopTicket && window.__rayeDesktopTicket(" + JSON.stringify(ticket || "") + ");";
+        const js = "window.__slateDesktopTicket && window.__slateDesktopTicket(" + JSON.stringify(ticket || "") + ");";
         view.runJavaScript(js);
     }
 
-    function initRayeAccountBridge() {
+    function initSlateAccountBridge() {
         try {
             const bridge = Qt.createQmlObject(
                 'import QtQuick\n' +
-                'import org.raye.account\n' +
+                'import org.slate.account\n' +
                 'QtObject {\n' +
-                '  readonly property bool signedIn: RayeAccount.signedIn\n' +
+                '  readonly property bool signedIn: SlateAccount.signedIn\n' +
                 '  signal ticketReady(string ticket)\n' +
-                '  function request(state) { RayeAccount.requestCommunityTicket(state); }\n' +
+                '  function request(state) { SlateAccount.requestCommunityTicket(state); }\n' +
                 '  property var conn: Connections {\n' +
-                '    target: RayeAccount\n' +
+                '    target: SlateAccount\n' +
                 '    function onCommunityTicketReady(t) { ticketReady(t); }\n' +
                 '  }\n' +
                 '}',
                 win,
-                "rayeAccountBridge"
+                "slateAccountBridge"
             );
             bridge.ticketReady.connect(function(ticket) {
                 win.deliverDesktopTicket(ticket);
             });
-            win.rayeAccount = bridge;
+            win.slateAccount = bridge;
         } catch (e) {
-            win.rayeAccount = null;
+            win.slateAccount = null;
         }
     }
 
@@ -101,9 +101,9 @@ ApplicationWindow {
         if (visible && (width > Screen.desktopAvailableWidth * 0.9 || height > Screen.desktopAvailableHeight * 0.9))
             showMaximized()
         profile.offTheRecord = false;
-        if (profile.httpUserAgent.indexOf("RayeCommunityDesktop") === -1)
-            profile.httpUserAgent = profile.httpUserAgent + " RayeCommunityDesktop";
-        win.initRayeAccountBridge();
+        if (profile.httpUserAgent.indexOf("SlateCommunityDesktop") === -1)
+            profile.httpUserAgent = profile.httpUserAgent + " SlateCommunityDesktop";
+        win.initSlateAccountBridge();
         const notifications = profile.queryPermission(win.home, WebEnginePermission.Notifications);
         if (notifications.state === WebEnginePermission.Ask)
             notifications.grant();
@@ -123,7 +123,7 @@ ApplicationWindow {
     // Its own saved sign-in, apart from any browser.
     WebEngineProfile {
         id: profile
-        storageName: "raye-community"
+        storageName: "slate-community"
         persistentCookiesPolicy: WebEngineProfile.ForcePersistentCookies
         httpCacheType: WebEngineProfile.DiskHttpCache
 
@@ -165,7 +165,7 @@ ApplicationWindow {
         id: view
         anchors.fill: parent
         profile: profile
-        backgroundColor: "#111114"
+        backgroundColor: "#111111"
         settings.javascriptCanOpenWindows: false
         settings.localContentCanAccessRemoteUrls: false
         settings.localContentCanAccessFileUrls: false
@@ -177,12 +177,12 @@ ApplicationWindow {
             if (!request.isMainFrame)
                 return;
             var urlStr = String(request.url);
-            if (urlStr.indexOf("raye-community-auth://ticket?") === 0) {
+            if (urlStr.indexOf("slate-community-auth://ticket?") === 0) {
                 request.action = WebEngineNavigationRequest.IgnoreRequest;
                 var m = /[?&]state=([A-Za-z0-9_-]{16,128})/.exec(urlStr);
-                if (m && win.rayeAccount && win.rayeAccount.signedIn) {
+                if (m && win.slateAccount && win.slateAccount.signedIn) {
                     win.awaitingDesktopTicket = true;
-                    win.rayeAccount.request(decodeURIComponent(m[1]));
+                    win.slateAccount.request(decodeURIComponent(m[1]));
                 } else {
                     win.awaitingDesktopTicket = true;
                     win.deliverDesktopTicket("");
@@ -220,26 +220,26 @@ ApplicationWindow {
             else if (info.status === WebEngineLoadingInfo.LoadSucceededStatus)
                 win.failed = false;
         }
-        onTitleChanged: win.title = title ? title : "Raye Community"
+        onTitleChanged: win.title = title ? title : "Slate Community"
     }
 
     Rectangle {
         anchors.fill: parent
         visible: win.failed
-        color: "#111114"
+        color: "#111111"
         ColumnLayout {
             anchors.centerIn: parent
             spacing: 14
             Label {
                 Layout.alignment: Qt.AlignHCenter
-                text: win.fr ? "Raye Community est injoignable pour le moment." : "Raye Community can't be reached right now."
-                color: "#f2f2f5"
+                text: win.fr ? "Slate Community est injoignable pour le moment." : "Slate Community can't be reached right now."
+                color: "#f2f2f2"
                 font.pixelSize: 18
             }
             Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: win.fr ? "Vérifiez votre connexion, puis réessayez." : "Check your connection, then try again."
-                color: "#a8a8b3"
+                color: "#a8a9aa"
             }
             Button {
                 Layout.alignment: Qt.AlignHCenter

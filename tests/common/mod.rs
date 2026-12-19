@@ -1,4 +1,4 @@
-//! Test harness: a throwaway database per test (RAYE_COMMUNITY_TEST_DB is
+//! Test harness: a throwaway database per test (SLATE_COMMUNITY_TEST_DB is
 //! an admin URL of a throwaway server; without it the tests say so and
 //! return), the router, and tickets signed with a test key.
 #![allow(dead_code)]
@@ -13,7 +13,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use ed25519_dalek::{Signer, SigningKey};
 use http_body_util::BodyExt;
-use raye_community::{router, AppState, Config, Shared, MIGRATOR};
+use slate_community::{router, AppState, Config, Shared, MIGRATOR};
 use serde_json::{json, Value};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::{Connection, PgConnection, PgPool};
@@ -51,8 +51,8 @@ pub async fn app_matrix() -> Option<App> {
 }
 
 async fn build(staff: Vec<Uuid>, matrix_key: Option<SigningKey>) -> Option<App> {
-    let Ok(admin_url) = std::env::var("RAYE_COMMUNITY_TEST_DB") else {
-        eprintln!("RAYE_COMMUNITY_TEST_DB is not set, skipping");
+    let Ok(admin_url) = std::env::var("SLATE_COMMUNITY_TEST_DB") else {
+        eprintln!("SLATE_COMMUNITY_TEST_DB is not set, skipping");
         return None;
     };
     let name = format!("c_{}", Uuid::new_v4().simple());
@@ -69,7 +69,7 @@ async fn build(staff: Vec<Uuid>, matrix_key: Option<SigningKey>) -> Option<App> 
         trust_proxy: false,
         matrix_key,
         matrix_homeserver: "http://127.0.0.1:8008".into(),
-        matrix_domain: "rayelinux.com".into(),
+        matrix_domain: "slateos.invalid".into(),
         matrix_admin_token: None,
         matrix_rooms_script: None,
         staff,
@@ -86,11 +86,11 @@ pub async fn app() -> Option<App> {
 /// A ticket like the account server makes; `edit` can spoil it.
 pub fn ticket_with(sub: Uuid, name: &str, state: &str, edit: impl FnOnce(&mut Value)) -> String {
     let now = time::OffsetDateTime::now_utc().unix_timestamp();
-    let mut p = json!({"aud": "raye-community", "sub": sub, "name": name, "state": state,
+    let mut p = json!({"aud": "slate-community", "sub": sub, "name": name, "state": state,
         "iat": now, "exp": now + 120, "nonce": Uuid::new_v4().simple().to_string()});
     edit(&mut p);
     let body = URL_SAFE_NO_PAD.encode(p.to_string());
-    let sig = key().sign(format!("raye-community-ticket-v1.{body}").as_bytes());
+    let sig = key().sign(format!("slate-community-ticket-v1.{body}").as_bytes());
     format!("rc1.{body}.{}", URL_SAFE_NO_PAD.encode(sig.to_bytes()))
 }
 
@@ -133,7 +133,7 @@ impl App {
         assert_eq!(s, StatusCode::SEE_OTHER);
         let loc = h[header::LOCATION].to_str().unwrap().to_owned();
         let state = loc.strip_prefix(&format!("{ACCOUNT}/account/community/ticket?state=")).expect(&loc).to_owned();
-        (cookie_of(&h, "raye_community_state").unwrap(), state)
+        (cookie_of(&h, "slate_community_state").unwrap(), state)
     }
 
     pub async fn exchange(&self, state_cookie: &str, ticket: &str) -> (StatusCode, HeaderMap, Value) {
@@ -156,7 +156,7 @@ impl App {
         let (sc, state) = self.start().await;
         let (s, h, body) = self.exchange(&sc, &ticket_with(id, name, &state, edit)).await;
         assert_eq!(s, StatusCode::OK, "{body}");
-        let cookie = cookie_of(&h, "raye_community").unwrap();
+        let cookie = cookie_of(&h, "slate_community").unwrap();
         let mut u = User { id, cookie, csrf: String::new() };
         let (_, me) = self.req(&u, Method::GET, "/api/me", None).await;
         u.csrf = me["csrf"].as_str().unwrap().to_owned();
@@ -168,7 +168,7 @@ impl App {
     }
 
     pub async fn req(&self, u: &User, method: Method, uri: &str, body: Option<Value>) -> (StatusCode, Value) {
-        let mut b = Request::builder().method(method).uri(uri).header(header::COOKIE, &u.cookie).header("x-raye-csrf", &u.csrf);
+        let mut b = Request::builder().method(method).uri(uri).header(header::COOKIE, &u.cookie).header("x-slate-csrf", &u.csrf);
         let body = match body {
             Some(v) => {
                 b = b.header(header::CONTENT_TYPE, "application/json");

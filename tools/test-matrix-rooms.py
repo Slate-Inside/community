@@ -27,7 +27,7 @@ MATRIX = login_bench.MATRIX
 DOMAIN = "matrix.test"
 ADMIN = "rooms-admin"
 ROOMS_LAYOUT = runpy.run_path(str(TOOLS / "matrix-rooms.py"))
-ALIASES = ("raye-linux", *ROOMS_LAYOUT["ROOMS"])
+ALIASES = ("slateos", *ROOMS_LAYOUT["ROOMS"])
 CATEGORIES = ROOMS_LAYOUT["CATEGORIES"]
 RESERVED_ALIAS = "reserved"
 LOCK_KEY = 1380796755
@@ -57,7 +57,7 @@ def admin_jwt(key, scratch):
     now = int(time.time())
     header = login_bench.b64(json.dumps(dict(alg="EdDSA", typ="JWT")).encode())
     claims = login_bench.b64(json.dumps(dict(
-        iss="raye-community", aud="raye-matrix", sub=ADMIN, iat=now, exp=now + 120,
+        iss="slate-community", aud="slate-matrix", sub=ADMIN, iat=now, exp=now + 120,
     )).encode())
     unsigned = f"{header}.{claims}"
     return unsigned + "." + login_bench.sign(key, scratch, unsigned)
@@ -88,7 +88,7 @@ def throwaway_database(admin):
     options = dict(urllib.parse.parse_qsl(parts.query, keep_blank_values=True))
     require(parts.scheme in ("postgres", "postgresql") and not parts.fragment
             and not {"dbname", "service"}.intersection(options),
-            "RAYE_COMMUNITY_TEST_DB must be a PostgreSQL URL without a dbname or service query option")
+            "SLATE_COMMUNITY_TEST_DB must be a PostgreSQL URL without a dbname or service query option")
     name = "m_" + uuid.uuid4().hex
     database = urllib.parse.urlunsplit(parts._replace(path="/" + name))
     sql(admin, f'CREATE DATABASE "{name}"')
@@ -185,7 +185,7 @@ const page = vm.createContext({
   document: { querySelector: selector => selector === "#sign-in" ? button : status },
   history: { replaceState() {} },
   location: {
-    origin: "https://community.rayelinux.com",
+    origin: "https://community.slateos.invalid",
     search: "",
     replace: path => { redirect = path; },
   },
@@ -217,7 +217,7 @@ const page = vm.createContext({
 (async () => {
   vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), page);
   await vm.runInContext("completeSignIn()", page);
-  if (redirect !== "/cinny/#/%23raye-linux%3Amatrix.test/%23general%3Amatrix.test")
+  if (redirect !== "/cinny/#/%23slateos%3Amatrix.test/%23general%3Amatrix.test")
     throw new Error(status.textContent);
   console.log(JSON.stringify({
     grant: grant && { ...grant, token: undefined },
@@ -259,7 +259,7 @@ def check_welcome(client, cookies, ticket_key, database, work, rooms, reserved, 
     first = sign_in_page(cookies)
     grant = first["grant"]
     localpart = grant["localpart"]
-    require(localpart.startswith("raye-"), f"Community returned unexpected localpart {localpart}")
+    require(localpart.startswith("slate-"), f"Community returned unexpected localpart {localpart}")
     require(sql(database, f"SELECT localpart FROM matrix_users WHERE account_id = '{account}'")
             == localpart, "The real token route did not create the expected matrix_users row")
     user = f"@{localpart}:{DOMAIN}"
@@ -326,10 +326,10 @@ def check_provision(client, token, env):
     before = joined_rooms(client, token)
     space = run_rooms("provision", env)
     rooms = {alias: resolve(client, token, alias) for alias in ALIASES}
-    require(len(set(rooms.values())) == len(ALIASES) and rooms["raye-linux"] == space,
+    require(len(set(rooms.values())) == len(ALIASES) and rooms["slateos"] == space,
             f"Provision did not resolve one distinct space and five rooms: {rooms}")
     all_aliases = {
-        "raye-linux",
+        "slateos",
         *(category[0] for category in CATEGORIES),
         *(room[0] for category in CATEGORIES for room in category[4]),
     }
@@ -340,7 +340,7 @@ def check_provision(client, token, env):
     public_rooms = {
         alias: layout[alias]
         for alias in all_aliases
-        if alias == "raye-linux"
+        if alias == "slateos"
         or any(category[0] == alias and category[2] == "public" for category in CATEGORIES)
         or any(room[0] == alias and room[3] == "public"
                for category in CATEGORIES for room in category[4])
@@ -349,7 +349,7 @@ def check_provision(client, token, env):
     for alias, room in layout.items():
         creation = matrix(client, f"/rooms/{segment(room)}/state/m.room.create", token=token)
         require(creation.get("room_version") == "11", f"Wrong room version for #{alias}: {creation}")
-        expected_type = "m.space" if alias == "raye-linux" or any(
+        expected_type = "m.space" if alias == "slateos" or any(
             category[0] == alias for category in CATEGORIES
         ) else None
         require(creation.get("type") == expected_type, f"Wrong room type for #{alias}: {creation}")
@@ -492,7 +492,7 @@ def exercise(client, cookies, ticket_key, database, work, token, env):
         result = sql(database, f"""UPDATE members SET role = '{role}', banned_until = {ban}
             WHERE account_id = '{account}' RETURNING role, coalesce(banned_until > now(), false)""")
         require(result == f"{role}|{'f' if ban == 'NULL' else 't'}",
-                f"Could not prepare Raye role {role} with banned_until = {ban}: {result}")
+                f"Could not prepare Slate role {role} with banned_until = {ban}: {result}")
 
     # Leave and rejoin after promotion so the linked account follows the staff
     # join flow as well as the initial ordinary-member flow.
@@ -528,7 +528,7 @@ def main():
     args = parser.parse_args()
     # The unchanged step-1 sign-in helper uses assertions.
     require(__debug__, "Run this bench with Python assertions enabled")
-    admin_url = os.environ["RAYE_COMMUNITY_TEST_DB"]
+    admin_url = os.environ["SLATE_COMMUNITY_TEST_DB"]
     cookies = http.cookiejar.CookieJar()
     client = urllib.request.build_opener(
         urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(cookies),
@@ -560,11 +560,11 @@ def main():
                       if not key.startswith(("TUWUNEL_", "CONDUIT_"))}
         matrix_env["TUWUNEL_CONFIG"] = str(config)
         community_env = dict(
-            os.environ, RAYE_COMMUNITY_MATRIX_SEED=seed, RAYE_COMMUNITY_STAFF="",
-            RAYE_COMMUNITY_TICKET_PUBKEY=login_bench.b64(base64.b64decode(
+            os.environ, SLATE_COMMUNITY_MATRIX_SEED=seed, SLATE_COMMUNITY_STAFF="",
+            SLATE_COMMUNITY_TICKET_PUBKEY=login_bench.b64(base64.b64decode(
                 ticket_public.splitlines()[1])[-32:]),
-            RAYE_COMMUNITY_DATABASE_URL=database, RAYE_COMMUNITY_LISTEN="127.0.0.1:18790",
-            RAYE_COMMUNITY_BASE_URL=COMMUNITY, RAYE_COMMUNITY_ACCOUNT_URL=COMMUNITY,
+            SLATE_COMMUNITY_DATABASE_URL=database, SLATE_COMMUNITY_LISTEN="127.0.0.1:18790",
+            SLATE_COMMUNITY_BASE_URL=COMMUNITY, SLATE_COMMUNITY_ACCOUNT_URL=COMMUNITY,
         )
 
         try:
@@ -586,7 +586,7 @@ def main():
             require(admin_room in joined_rooms(client, token),
                     "The JWT session is not joined to the Tuwunel admin room")
 
-            env = dict(os.environ, RAYE_MATRIX_ADMIN_TOKEN=token, RAYE_MATRIX_DATABASE_URL=database,
+            env = dict(os.environ, SLATE_MATRIX_ADMIN_TOKEN=token, SLATE_MATRIX_DATABASE_URL=database,
                        NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
             exercise(client, cookies, ticket_key, database, work, token, env)
         except Exception:
