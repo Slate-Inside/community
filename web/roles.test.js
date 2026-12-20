@@ -158,7 +158,7 @@ async function bootApp({ lang = "en-CA", me, messages = [], users = {} }) {
   const context = vm.createContext({
     document,
     navigator: { language: lang },
-    location: { protocol: "https:", host: "community.slateos.invalid", pathname: "/", search: "", hash: "", href: "" },
+    location: { protocol: "https:", host: "community.slateinside.com", pathname: "/", search: "", hash: "", href: "" },
     history: { replaceState() {} },
     sessionStorage: { getItem: () => null, removeItem() {} },
     URLSearchParams,

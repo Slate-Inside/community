@@ -44,7 +44,7 @@ CATEGORIES = (
         ("media", "media", "Screenshots, setups, clips and memes. Show off your Slate desktop! Keep it clean.", "public", 0, None),
         ("show-your-desktop", "show-your-desktop", "Share your SlateOS desktop customization and setup.", "public", 0, None),
         ("off-topic", "off-topic", "Anything else, within the rules.", "public", 0, None),
-        ("join-the-team", "join-the-team", "Want to help build SlateOS? Apply at https://slateos.invalid/en/join-us", "public", 60, None),
+        ("join-the-team", "join-the-team", "Want to help build SlateOS? Apply at https://slateinside.com/en/join-us", "public", 60, None),
     )),
     ("help-hub", "Help", "public", None, (
         ("help", "help", "Ask for help: what you did, what you expected, what happened. Slate Assistant answers here.", "public", 0, None),
@@ -78,7 +78,7 @@ CATEGORIES = (
         ("team", "team", "Slate Team & Contributors.", "private", 0, "team"),
         ("moderation", "moderation", "Moderation discussions and reports.", "private", 0, "mod"),
         ("team-chat", "team-chat", "Staff & Contributors chat.", "private", 0, "team"),
-        ("bug-review", "bug-review", "Bug reports from slateos.invalid waiting for review. Not public.", "private", 0, "dev-mod"),
+        ("bug-review", "bug-review", "Bug reports from slateinside.com waiting for review. Not public.", "private", 0, "dev-mod"),
         ("team-commands", "team-commands", "Staff only: bot commands (!warn, !mute, !ban, !tickets, !sync-roles).", "private", 0, "mod"),
     )),
 )
@@ -128,11 +128,11 @@ SEED_MESSAGES = {
     ),
     "faq": (
         "**Frequently Asked Questions**\n\n"
-        "- **Where do I download SlateOS?** https://slateos.invalid/en/download\n"
+        "- **Where do I download SlateOS?** https://slateinside.com/en/download\n"
         "- **How do I update SlateOS?** Open **Settings → Slate Update → Check for updates**.\n"
-        "- **Hardware requirements?** 64-bit PC, 4 GB RAM (8 GB recommended), 25 GB storage. See https://slateos.invalid/en/hardware\n"
+        "- **Hardware requirements?** 64-bit PC, 4 GB RAM (8 GB recommended), 25 GB storage. See https://slateinside.com/en/hardware\n"
         "- **Windows apps & games?** Use Slate Store & Proton/WinLayer. Ask in `#gaming` or `#windows-apps`.\n"
-        "- **Report a bug or suggest a feature?** Post in `#bugs` / `#ideas`, or visit https://slateos.invalid/en/report\n"
+        "- **Report a bug or suggest a feature?** Post in `#bugs` / `#ideas`, or visit https://slateinside.com/en/report\n"
         "- **Need private help?** Type `!ticket <subject>` in `#support`."
     ),
     "support": (
@@ -190,7 +190,7 @@ SEED_MESSAGES = {
         "- **Moderators** (helping keep Slate Community welcoming and safe)\n"
         "- **Beta Testers** (testing Dev & Beta builds and reporting bugs)\n\n"
         "**How to apply:**\n"
-        "1. Fill out the application form at https://slateos.invalid/en/join-us\n"
+        "1. Fill out the application form at https://slateinside.com/en/join-us\n"
         "2. Include links to your past work (GitHub, portfolio, translations, or bug reports)\n"
         "3. Once accepted, your Slate Account role, badges, and private team/beta channels unlock automatically!"
     ),
@@ -710,7 +710,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["provision", "sync", "seed"])
     parser.add_argument("--homeserver", required=True)
-    parser.add_argument("--domain", default="slateos.invalid")
+    parser.add_argument("--domain", default="slateinside.com")
     parser.add_argument("--user", default=None, help="Optional single Matrix localpart to sync immediately")
     parser.add_argument("--staff-bot", default=None, help="Matrix user ID for Staff/Tickets bot (granted PL 95)")
     parser.add_argument("--assistant-bot", default=None, help="Matrix user ID for Slate Assistant bot (granted PL 60 / Bot role)")

@@ -18,11 +18,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s releas
 LOG = logging.getLogger("releases-sync")
 
 APT_URLS = [
-    os.environ.get("SLATE_APT_PACKAGES_URL", "https://dl.slateos.invalid/apt/dists/resolute/main/binary-amd64/Packages"),
+    os.environ.get("SLATE_APT_PACKAGES_URL", "https://dl.slateinside.com/apt/dists/resolute/main/binary-amd64/Packages"),
     "https://slate-inside.github.io/packages/dists/resolute/main/binary-amd64/Packages",
 ]
 HOMESERVER = os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
-DOMAIN = os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid")
+DOMAIN = os.environ.get("SLATE_MATRIX_DOMAIN", "slateinside.com")
 ROOM_ALIAS = os.environ.get("SLATE_RELEASES_ROOM", "release-notes")
 STATE_DIR = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/slate-matrix-releases"))
 STATE_FILE = STATE_DIR / "state.json"

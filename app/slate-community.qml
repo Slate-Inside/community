@@ -17,8 +17,8 @@ ApplicationWindow {
     title: "Slate Community"
     color: "#111111"
 
-    readonly property string home: Nav.setting(Qt.application.arguments, "url", "https://community.slateos.invalid")
-    readonly property string account: Nav.setting(Qt.application.arguments, "account", "https://account.slateos.invalid")
+    readonly property string home: Nav.setting(Qt.application.arguments, "url", "https://community.slateinside.com")
+    readonly property string account: Nav.setting(Qt.application.arguments, "account", "https://account.slateinside.com")
     readonly property var allowed: [home, account]
     property bool failed: false
     property var notifications: ({})

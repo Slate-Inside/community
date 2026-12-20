@@ -1391,7 +1391,7 @@ index d3dcde9..83f0e5d 100644
                      <Button
                        as="a"
 -                      href="https://github.com/cinnyapp/cinny"
-+                      href="https://slateos.invalid"
++                      href="https://slateinside.com"
                        rel="noreferrer noopener"
                        target="_blank"
 -                      variant="Secondary"
@@ -1415,7 +1415,7 @@ index d3dcde9..83f0e5d 100644
 -                      before={<Icon src={Icons.Heart} size="100" filled />}
 -                    >
 -                      <Text size="B300">Support</Text>
-+                      <Text size="B300">slateos.invalid</Text>
++                      <Text size="B300">slateinside.com</Text>
                      </Button>
                    </Box>
                  </Box>
@@ -1937,7 +1937,7 @@ index e982a79..0976c94 100644
 +          after={
 +            <Button
 +              as="a"
-+              href="https://account.slateos.invalid"
++              href="https://account.slateinside.com"
 +              rel="noreferrer noopener"
 +              target="_blank"
 +              variant="Primary"
@@ -2220,7 +2220,7 @@ index b0b9431..9b2be6a 100644
 -      <Text as="a" size="T300" href="https://matrix.org" target="_blank" rel="noreferrer">
 -        Powered by Matrix
 +    <Box gap="400" justifyContent="Center" wrap="Wrap">
-+      <Text as="a" size="T300" href="https://slateos.invalid" target="_blank" rel="noreferrer">
++      <Text as="a" size="T300" href="https://slateinside.com" target="_blank" rel="noreferrer">
 +        SlateOS
        </Text>
      </Box>

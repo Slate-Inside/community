@@ -80,7 +80,7 @@ def matrix_call(hs: str, path: str, method="GET", body=None, token=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--homeserver", default="http://127.0.0.1:8008")
-    p.add_argument("--domain", default="slateos.invalid")
+    p.add_argument("--domain", default="slateinside.com")
     p.add_argument("--jwt-pem", default="/etc/slate-community/matrix-jwt.pem")
     p.add_argument("--accounts-json", required=True, help="JSON file of [{account_id, display_name, role, badges, banned, muted}]")
     args = p.parse_args()

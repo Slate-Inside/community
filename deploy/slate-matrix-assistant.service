@@ -9,7 +9,7 @@ StateDirectory=slate-matrix-assistant
 StateDirectoryMode=0700
 WorkingDirectory=/opt/slate/community
 Environment=SLATE_MATRIX_HOMESERVER=http://127.0.0.1:8008
-Environment=SLATE_MATRIX_DOMAIN=slateos.invalid
+Environment=SLATE_MATRIX_DOMAIN=slateinside.com
 Environment=SLATE_SUPPORT_DIR=/opt/slate/site/backend/slate_site
 Environment=SLATE_AI_OLLAMA_URL=http://192.168.8.226:11434
 Environment=SLATE_AI_MODEL=SlateAI:latest

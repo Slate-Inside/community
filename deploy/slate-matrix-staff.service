@@ -9,7 +9,7 @@ StateDirectory=slate-matrix-staff
 StateDirectoryMode=0700
 WorkingDirectory=/opt/slate/community
 Environment=SLATE_MATRIX_HOMESERVER=http://127.0.0.1:8008
-Environment=SLATE_MATRIX_DOMAIN=slateos.invalid
+Environment=SLATE_MATRIX_DOMAIN=slateinside.com
 Environment=SLATE_MATRIX_ROOMS_SCRIPT=/opt/slate/community/tools/matrix-rooms.py
 EnvironmentFile=-/etc/slate-community/staff-bot.env
 LoadCredential=matrix-jwt-seed:/etc/slate-community/matrix-jwt-seed

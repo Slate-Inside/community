@@ -1,9 +1,9 @@
-"""Slate Assistant Matrix bot (@slate-assistant:slateos.invalid).
+"""Slate Assistant Matrix bot (@slate-assistant:slateinside.com).
 
 Answers SlateOS questions in #help (including threads), on @mentions,
 on replies to the assistant, and in direct messages.
 Uses Claude API (with prompt caching) when configured, falling back to local Ollama,
-grounded in the official support_facts.md + support_kb.json and live slateos.invalid/stats.json.
+grounded in the official support_facts.md + support_kb.json and live slateinside.com/stats.json.
 """
 
 from __future__ import annotations
@@ -191,7 +191,7 @@ class SupportBrain:
             lang = best_language(self.kb, question, default_lang)
             chunks = select_chunks(self.kb, question, lang, cap=4000)
             if chunks:
-                site = self.kb.get("site", "https://slateos.invalid")
+                site = self.kb.get("site", "https://slateinside.com")
                 excerpts = "\n\n".join(
                     f"{chunk['title']} ({site}{chunk['url']})\n{chunk['text']}"
                     for chunk in chunks
@@ -435,7 +435,7 @@ def _read_optional_secret(env_var: str, cred_name: str | None = None) -> str | N
 async def run() -> None:
     import aiohttp
     homeserver = os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
-    domain = os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid")
+    domain = os.environ.get("SLATE_MATRIX_DOMAIN", "slateinside.com")
     localpart = os.environ.get("SLATE_ASSISTANT_LOCALPART", "slate-assistant")
     state_dir = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/slate-matrix-assistant"))
     support_dir = Path(os.environ.get("SLATE_SUPPORT_DIR", "/opt/slate/site/backend/slate_site"))
@@ -481,7 +481,7 @@ async def run() -> None:
             stats_cache["at"] = now
             try:
                 async with session.get(
-                    "https://slateos.invalid/stats.json",
+                    "https://slateinside.com/stats.json",
                     timeout=aiohttp.ClientTimeout(total=5),
                     headers={"User-Agent": "SlateMatrixAssistant/1.0"},
                     allow_redirects=False,

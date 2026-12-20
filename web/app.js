@@ -17,7 +17,7 @@
     bannedUntil: ["Until {d}.", "Jusqu'au {d}."],
     bannedForever: ["This ban does not end on its own.", "Ce bannissement ne se lève pas tout seul."],
     reason: ["Reason", "Raison"],
-    appeal: ["If you think this is a mistake, write to contact@slateos.invalid.", "Si vous pensez que c'est une erreur, écrivez à contact@slateos.invalid."],
+    appeal: ["If you think this is a mistake, write to contact@slateinside.com.", "Si vous pensez que c'est une erreur, écrivez à contact@slateinside.com."],
     signout: ["Sign out", "Se déconnecter"],
     channels: ["Channels", "Salons"],
     friends: ["Friends", "Amis"],

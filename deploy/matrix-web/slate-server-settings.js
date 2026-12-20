@@ -505,7 +505,7 @@
     };
     btns.appendChild(saveBtn);
 
-    if (!ch.is_space && ch.alias !== "#general:slateos.invalid") {
+    if (!ch.is_space && ch.alias !== "#general:slateinside.com") {
       const delBtn = document.createElement("button");
       delBtn.className = "rss-btn danger";
       delBtn.textContent = T("Remove Channel", "Supprimer le salon");

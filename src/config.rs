@@ -96,7 +96,7 @@ impl Config {
                 .trim_end_matches('/')
                 .to_owned(),
             matrix_domain: var("SLATE_COMMUNITY_MATRIX_DOMAIN")
-                .unwrap_or_else(|| "slateos.invalid".into()),
+                .unwrap_or_else(|| "slateinside.com".into()),
             matrix_admin_token: var("SLATE_MATRIX_ADMIN_TOKEN"),
             matrix_rooms_script: var("SLATE_MATRIX_ROOMS_SCRIPT"),
         })

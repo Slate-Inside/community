@@ -2,7 +2,7 @@
 # Place at /etc/tuwunel/tuwunel.toml (0640 root:tuwunel) and fill in the Ed25519 public key.
 
 [global]
-server_name = "slateos.invalid"
+server_name = "slateinside.com"
 database_path = "/var/lib/tuwunel"
 max_request_size = "32 MiB"
 
@@ -52,4 +52,4 @@ capacity_modifier = 0.25
 cache_capacity_mb = 64.0
 
 [global.well_known]
-client = "https://community.slateos.invalid"
+client = "https://community.slateinside.com"

@@ -185,7 +185,7 @@ const page = vm.createContext({
   document: { querySelector: selector => selector === "#sign-in" ? button : status },
   history: { replaceState() {} },
   location: {
-    origin: "https://community.slateos.invalid",
+    origin: "https://community.slateinside.com",
     search: "",
     replace: path => { redirect = path; },
   },

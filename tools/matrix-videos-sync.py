@@ -17,7 +17,7 @@ LOG = logging.getLogger("matrix-videos")
 CHANNEL_ID = os.environ.get("SLATE_YOUTUBE_CHANNEL_ID", "UCRhAhrvQ6_uqSi2etAoO6zQ")
 FEED_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
 HOMESERVER = os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
-DOMAIN = os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid")
+DOMAIN = os.environ.get("SLATE_MATRIX_DOMAIN", "slateinside.com")
 STATE_DIR = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/slate-matrix-videos"))
 INITIAL_POST_LIMIT = int(os.environ.get("SLATE_VIDEOS_INITIAL_LIMIT", "3"))
 

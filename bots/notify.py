@@ -32,7 +32,7 @@ async def send_room_notice(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--homeserver", default=os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008"))
-    parser.add_argument("--domain", default=os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid"))
+    parser.add_argument("--domain", default=os.environ.get("SLATE_MATRIX_DOMAIN", "slateinside.com"))
     parser.add_argument("--room", required=True, help="Room alias without # or :domain (e.g. bug-review, team, announcements)")
     parser.add_argument("--message", help="Markdown message (or read from stdin if omitted)")
     parser.add_argument("--text", action="store_true", help="Send as m.text instead of m.notice")

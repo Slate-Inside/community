@@ -1,7 +1,7 @@
 "use strict";
 
 function defaultChannelHash(uid) {
-  const domain = uid && uid.includes(":") ? uid.slice(uid.indexOf(":") + 1) : "slateos.invalid";
+  const domain = uid && uid.includes(":") ? uid.slice(uid.indexOf(":") + 1) : "slateinside.com";
   const spaceAlias = encodeURIComponent("#slateos:" + domain);
   const generalAlias = encodeURIComponent("#general:" + domain);
   return "#/" + spaceAlias + "/" + generalAlias;

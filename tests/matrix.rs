@@ -18,7 +18,7 @@ async fn matrix_is_not_routed_without_a_signing_key() {
         staff: vec![],
         matrix_key: None,
         matrix_homeserver: "http://127.0.0.1:8008".into(),
-        matrix_domain: "slateos.invalid".into(),
+        matrix_domain: "slateinside.com".into(),
         matrix_admin_token: None,
         matrix_rooms_script: None,
     };

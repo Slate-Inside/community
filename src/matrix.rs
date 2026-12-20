@@ -347,7 +347,7 @@ pub struct CommunityStats {
     url: String,
 }
 
-/// Public community counters for slateos.invalid (replaces Discord invite stats).
+/// Public community counters for slateinside.com (replaces Discord invite stats).
 pub async fn stats(State(app): State<Shared>) -> Result<Json<CommunityStats>> {
     let (members,): (i64,) = sqlx::query_as("SELECT count(*) FROM members").fetch_one(&app.db).await?;
     let (matrix_members,): (i64,) = sqlx::query_as("SELECT count(*) FROM matrix_users").fetch_one(&app.db).await?;

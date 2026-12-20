@@ -1,6 +1,6 @@
 "use strict";
 
-const homeserver = "https://community.slateos.invalid";
+const homeserver = "https://community.slateinside.com";
 const button = document.querySelector("#sign-in");
 const statusLine = document.querySelector("#status");
 const lang = (typeof navigator !== "undefined" && navigator.language) || "en";
@@ -192,7 +192,7 @@ async function boot() {
     return;
   }
 
-  // 1. Already signed into community.slateos.invalid? Go straight into Matrix.
+  // 1. Already signed into community.slateinside.com? Go straight into Matrix.
   try {
     const me = await json("/api/me");
     if (me && !me.banned) {
@@ -218,7 +218,7 @@ async function boot() {
     statusLine.textContent = L.prompt;
   }
 
-  // 3. Browser silent SSO: check account.slateos.invalid without prompting for credentials.
+  // 3. Browser silent SSO: check account.slateinside.com without prompting for credentials.
   if (qs.get("silent") === "1") {
     history.replaceState(null, "", "/matrix-sign-in");
     return;

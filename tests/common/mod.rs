@@ -69,7 +69,7 @@ async fn build(staff: Vec<Uuid>, matrix_key: Option<SigningKey>) -> Option<App> 
         trust_proxy: false,
         matrix_key,
         matrix_homeserver: "http://127.0.0.1:8008".into(),
-        matrix_domain: "slateos.invalid".into(),
+        matrix_domain: "slateinside.com".into(),
         matrix_admin_token: None,
         matrix_rooms_script: None,
         staff,

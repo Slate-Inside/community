@@ -10,13 +10,13 @@ dist = Path(sys.argv[1])
 config = dist / "config.json"
 config.write_text(json.dumps({
     "defaultHomeserver": 0,
-    "homeserverList": ["slateos.invalid"],
+    "homeserverList": ["slateinside.com"],
     "allowCustomHomeservers": False,
     "featuredCommunities": {
         "openAsDefault": False,
-        "spaces": ["#slateos:slateos.invalid"],
+        "spaces": ["#slateos:slateinside.com"],
         "rooms": [],
-        "servers": ["slateos.invalid"],
+        "servers": ["slateinside.com"],
     },
     "hashRouter": {"enabled": True, "basename": "/"},
 }, indent=2) + "\n")
@@ -24,7 +24,7 @@ config.write_text(json.dumps({
 index = dist / "index.html"
 html = re.sub(r'(<title>|content=")Cinny(?=</title>|")', r'\1Slate Community', index.read_text())
 html = re.sub(r'Yet another matrix client\.?', 'The official community for SlateOS.', html, flags=re.I)
-html = re.sub(r'https://cinny\.in(?:/assets/favicon-48x48\.png)?', 'https://community.slateos.invalid/cinny/slate-logo.png', html)
+html = re.sub(r'https://cinny\.in(?:/assets/favicon-48x48\.png)?', 'https://community.slateinside.com/cinny/slate-logo.png', html)
 html = re.sub(r'<link\b[^>]*\brel="(?:shortcut icon|apple-touch-icon)"[^>]*>', '', html)
 html = html.replace("</head>", """<link rel="icon" href="/cinny/slate-logo.png">
     <link rel="apple-touch-icon" href="/cinny/slate-logo.png">

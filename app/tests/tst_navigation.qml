@@ -4,22 +4,22 @@ import "../navigation.js" as Nav
 
 TestCase {
     name: "Navigation"
-    readonly property var allowed: ["https://community.slateos.invalid", "https://account.slateos.invalid"]
+    readonly property var allowed: ["https://community.slateinside.com", "https://account.slateinside.com"]
 
     function test_chat_and_sign_in_stay_in_the_window() {
-        compare(Nav.decide("https://community.slateos.invalid/", allowed), "stay");
-        compare(Nav.decide("https://community.slateos.invalid/auth/callback#ticket=x", allowed), "stay");
-        compare(Nav.decide("https://account.slateos.invalid/account/community/ticket?state=s", allowed), "stay");
-        compare(Nav.decide("https://COMMUNITY.slateos.invalid:443/x", allowed), "stay");
+        compare(Nav.decide("https://community.slateinside.com/", allowed), "stay");
+        compare(Nav.decide("https://community.slateinside.com/auth/callback#ticket=x", allowed), "stay");
+        compare(Nav.decide("https://account.slateinside.com/account/community/ticket?state=s", allowed), "stay");
+        compare(Nav.decide("https://COMMUNITY.slateinside.com:443/x", allowed), "stay");
     }
 
     function test_other_sites_go_to_the_browser() {
-        compare(Nav.decide("https://slateos.invalid/", allowed), "browser");
-        compare(Nav.decide("http://community.slateos.invalid/", allowed), "browser", "same host, plain http");
-        compare(Nav.decide("https://community.slateos.invalid.evil.test/", allowed), "browser");
-        compare(Nav.decide("https://evil.test/?u=https://community.slateos.invalid", allowed), "browser");
+        compare(Nav.decide("https://slateinside.com/", allowed), "browser");
+        compare(Nav.decide("http://community.slateinside.com/", allowed), "browser", "same host, plain http");
+        compare(Nav.decide("https://community.slateinside.com.evil.test/", allowed), "browser");
+        compare(Nav.decide("https://evil.test/?u=https://community.slateinside.com", allowed), "browser");
         
-        compare(Nav.decide("https://community.slateos.invalid:8443/", allowed), "browser");
+        compare(Nav.decide("https://community.slateinside.com:8443/", allowed), "browser");
     }
 
     function test_what_is_not_a_web_page_is_refused() {
@@ -27,13 +27,13 @@ TestCase {
         compare(Nav.decide("javascript:alert(1)", allowed), "refuse");
         compare(Nav.decide("data:text/html,<b>x</b>", allowed), "refuse");
         compare(Nav.decide("", allowed), "refuse");
-        compare(Nav.decide("https://community.slateos.invalid@evil.test/", allowed), "refuse", "an address with a user name");
+        compare(Nav.decide("https://community.slateinside.com@evil.test/", allowed), "refuse", "an address with a user name");
     }
 
     function test_files_from_the_chat_can_be_downloaded() {
-        const home = "https://community.slateos.invalid";
-        verify(Nav.mayDownload("https://community.slateos.invalid/_matrix/client/v1/media/download/slateos.invalid/abc", home));
-        verify(Nav.mayDownload("blob:https://community.slateos.invalid/6f1c2d3e-0000-4000-8000-000000000000", home));
+        const home = "https://community.slateinside.com";
+        verify(Nav.mayDownload("https://community.slateinside.com/_matrix/client/v1/media/download/slateinside.com/abc", home));
+        verify(Nav.mayDownload("blob:https://community.slateinside.com/6f1c2d3e-0000-4000-8000-000000000000", home));
         verify(!Nav.mayDownload("https://evil.test/file.exe", home));
         verify(!Nav.mayDownload("blob:https://evil.test/6f1c2d3e", home));
         verify(!Nav.mayDownload("file:///etc/passwd", home));

@@ -28,7 +28,7 @@ from bots.store import BotStore
 class FakeMatrixClient:
     """In-memory Matrix homeserver double for testing bots without a live server."""
 
-    def __init__(self, user_id: str, domain: str = "slateos.invalid"):
+    def __init__(self, user_id: str, domain: str = "slateinside.com"):
         self.homeserver = "http://127.0.0.1:8008"
         self.domain = domain
         self.user_id = user_id
@@ -155,11 +155,11 @@ class FakeMatrixClient:
 
 
 def test_markdown_to_html_escapes_and_formats():
-    rendered = markdown_to_html("# Title\n\n- **Bold** & `<code>` https://slateos.invalid\n\n<script>x</script>")
+    rendered = markdown_to_html("# Title\n\n- **Bold** & `<code>` https://slateinside.com\n\n<script>x</script>")
     assert "<h2>Title</h2>" in rendered
     assert "<strong>Bold</strong>" in rendered
     assert "<code>&lt;code&gt;</code>" in rendered
-    assert '<a href="https://slateos.invalid">https://slateos.invalid</a>' in rendered
+    assert '<a href="https://slateinside.com">https://slateinside.com</a>' in rendered
     assert "<script>" not in rendered
 
 
@@ -187,13 +187,13 @@ def test_parse_duration_and_mxid():
     assert parse_duration("7d") == 7 * 86400
     assert parse_duration("bad") is None
     assert parse_duration("1s") is None
-    assert normalize_mxid("@alice", "slateos.invalid") == "@alice:slateos.invalid"
-    assert normalize_mxid("alice", "slateos.invalid") == "@alice:slateos.invalid"
-    assert normalize_mxid("@alice:slateos.invalid", "slateos.invalid") == "@alice:slateos.invalid"
+    assert normalize_mxid("@alice", "slateinside.com") == "@alice:slateinside.com"
+    assert normalize_mxid("alice", "slateinside.com") == "@alice:slateinside.com"
+    assert normalize_mxid("@alice:slateinside.com", "slateinside.com") == "@alice:slateinside.com"
 
 
 def test_strip_reply_fallback():
-    raw = "> <@slate-assistant:slateos.invalid> Hello!\n> More\n\nFollow up question"
+    raw = "> <@slate-assistant:slateinside.com> Hello!\n> More\n\nFollow up question"
     assert strip_reply_fallback(raw) == "Follow up question"
 
 
@@ -204,12 +204,12 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
     async def run_test():
         kb_path = tmp_path / "support_kb.json"
         kb_path.write_text(json.dumps({
-            "site": "https://slateos.invalid",
+            "site": "https://slateinside.com",
             "chunks": [
                 {"id": "faq:install", "lang": "en", "url": "/en/download/", "title": "Install SlateOS",
-                 "text": "Download the ISO from slateos.invalid/en/download and flash it to USB."},
+                 "text": "Download the ISO from slateinside.com/en/download and flash it to USB."},
                 {"id": "faq:install-fr", "lang": "fr", "url": "/telecharger/", "title": "Installer SlateOS",
-                 "text": "Téléchargez l'ISO sur slateos.invalid/telecharger et copiez-la sur clé USB."},
+                 "text": "Téléchargez l'ISO sur slateinside.com/telecharger et copiez-la sur clé USB."},
             ],
         }))
         facts_path = tmp_path / "support_facts.md"
@@ -219,7 +219,7 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
 
         async def fake_model(body):
             seen_prompts.append(body["messages"][0]["content"])
-            return {"message": {"content": "Flash the ISO using Settings or Balena Etcher. Visit https://slateos.invalid/en/download/"}, "done": True}
+            return {"message": {"content": "Flash the ISO using Settings or Balena Etcher. Visit https://slateinside.com/en/download/"}, "done": True}
 
         brain = SupportBrain(fake_model, "test-model", facts_path=facts_path, kb_path=kb_path)
 
@@ -229,30 +229,30 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
 
         # Normal help question hits KB and returns clean answer
         ans = await brain.answer("How do I install SlateOS?", [])
-        assert "slateos.invalid/en/download/" in ans
+        assert "slateinside.com/en/download/" in ans
         assert "Install SlateOS" in seen_prompts[0]
 
         # Matrix bot triggers: #help auto-replies, #general needs mention, thread preserves thread_root
-        client = FakeMatrixClient("@slate-assistant:slateos.invalid")
-        help_rid = client.add_room("help", {"@slate-alice:slateos.invalid"}, {})
-        gen_rid = client.add_room("general", {"@slate-alice:slateos.invalid"}, {})
-        dm_rid = client.add_room(None, {"@slate-alice:slateos.invalid"}, {}, join_rule="invite")
+        client = FakeMatrixClient("@slate-assistant:slateinside.com")
+        help_rid = client.add_room("help", {"@slate-alice:slateinside.com"}, {})
+        gen_rid = client.add_room("general", {"@slate-alice:slateinside.com"}, {})
+        dm_rid = client.add_room(None, {"@slate-alice:slateinside.com"}, {}, join_rule="invite")
 
         store = BotStore(tmp_path / "assistant.db")
-        bot = MatrixAssistantBot(client, store, brain, ignore_users={"@slate-staff:slateos.invalid"},
+        bot = MatrixAssistantBot(client, store, brain, ignore_users={"@slate-staff:slateinside.com"},
                                  secret_tokens=(client.access_token,))
         await bot.resolve_rooms()
 
         # General chat without mention -> ignored
         await bot.handle_message(gen_rid, {
-            "event_id": "$m1", "sender": "@slate-alice:slateos.invalid",
+            "event_id": "$m1", "sender": "@slate-alice:slateinside.com",
             "content": {"msgtype": "m.text", "body": "Hello everyone!"},
         })
         assert len(client.messages) == 0
 
         # #help thread -> auto replies inside thread!
         await bot.handle_message(help_rid, {
-            "event_id": "$m2", "sender": "@slate-alice:slateos.invalid",
+            "event_id": "$m2", "sender": "@slate-alice:slateinside.com",
             "content": {
                 "msgtype": "m.text",
                 "body": "How do I install SlateOS?",
@@ -266,21 +266,21 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
 
         # Mention in #general -> replies!
         await bot.handle_message(gen_rid, {
-            "event_id": "$m3", "sender": "@slate-alice:slateos.invalid",
+            "event_id": "$m3", "sender": "@slate-alice:slateinside.com",
             "content": {"msgtype": "m.text", "body": "@slate-assistant how do I install?"},
         })
         assert len(client.messages) == 2
 
         # 1-on-1 DM -> replies!
         await bot.handle_message(dm_rid, {
-            "event_id": "$m4", "sender": "@slate-alice:slateos.invalid",
+            "event_id": "$m4", "sender": "@slate-alice:slateinside.com",
             "content": {"msgtype": "m.text", "body": "How do I install Slate?"},
         })
         assert len(client.messages) == 3
 
         # Staff bot messages are ignored (anti-loop)
         await bot.handle_message(help_rid, {
-            "event_id": "$m5", "sender": "@slate-staff:slateos.invalid",
+            "event_id": "$m5", "sender": "@slate-staff:slateinside.com",
             "content": {"msgtype": "m.text", "body": "Ticket opened"},
         })
         assert len(client.messages) == 3
@@ -294,10 +294,10 @@ def test_assistant_kb_injection_and_triggers(tmp_path):
 
 def test_tickets_and_moderation_lifecycle(tmp_path):
     async def run_test():
-        client = FakeMatrixClient("@slate-staff:slateos.invalid")
-        mod = "@slate-mod:slateos.invalid"
-        staff = "@slate-techoraye:slateos.invalid"
-        alice = "@slate-alice:slateos.invalid"
+        client = FakeMatrixClient("@slate-staff:slateinside.com")
+        mod = "@slate-mod:slateinside.com"
+        staff = "@slate-techoraye:slateinside.com"
+        alice = "@slate-alice:slateinside.com"
         powers = {staff: 75, mod: 50, alice: 0}
 
         space = client.add_room("slateos", {staff, mod, alice}, powers)
@@ -312,7 +312,7 @@ def test_tickets_and_moderation_lifecycle(tmp_path):
         ann = client.add_room("announcements", {staff, mod, alice}, powers, events_default=75)
 
         store = BotStore(tmp_path / "staff.db")
-        bot = StaffBot(client, store, assistant_mxid="@slate-assistant:slateos.invalid")
+        bot = StaffBot(client, store, assistant_mxid="@slate-assistant:slateinside.com")
         await bot.refresh_rooms()
 
         # 1. Alice opens a support ticket in #support

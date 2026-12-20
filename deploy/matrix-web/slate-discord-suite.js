@@ -429,7 +429,7 @@
     const ws = new WebSocket(`${proto}//${location.host}/api/call/ws?room=${encodeURIComponent(roomKey)}`);
     callState.active = true;
     callState.roomKey = roomKey;
-    callState.roomLabel = roomKey.replace(/^#/, "").replace(/:slateos\.invalid$/, "");
+    callState.roomLabel = roomKey.replace(/^#/, "").replace(/:slateinside\.com$/, "");
     callState.ws = ws;
     callState.peers = {};
     callState.docked = false;

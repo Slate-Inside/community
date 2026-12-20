@@ -9,7 +9,7 @@ StateDirectory=slate-matrix-videos
 StateDirectoryMode=0700
 Environment=SLATE_YOUTUBE_CHANNEL_ID=UCRhAhrvQ6_uqSi2etAoO6zQ
 Environment=SLATE_MATRIX_HOMESERVER=http://127.0.0.1:8008
-Environment=SLATE_MATRIX_DOMAIN=slateos.invalid
+Environment=SLATE_MATRIX_DOMAIN=slateinside.com
 LoadCredential=matrix-staff-token:/etc/slate-community/matrix-staff-token
 ExecStart=/usr/bin/python3 -E -s -B /opt/slate/community/tools/matrix-videos-sync.py
 NoNewPrivileges=yes

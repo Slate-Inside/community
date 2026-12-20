@@ -1,4 +1,4 @@
-"""Slate Staff Tools & Support Tickets Matrix bot (@slate-staff:slateos.invalid).
+"""Slate Staff Tools & Support Tickets Matrix bot (@slate-staff:slateinside.com).
 
 Provides:
 - Support Tickets: !ticket [category] <subject>, !claim, !priority, !add, !remove, !close, !reopen, !tickets
@@ -949,7 +949,7 @@ class StaffBot:
         if any(tok in low for tok in ("@room", "@everyone", "@here")):
             reason = "Unauthorized @everyone / @here mention"
 
-        # 2. Anti-external invite / phishing links (allow www.slateos.invalid/discord)
+        # 2. Anti-external invite / phishing links (allow www.slateinside.com/discord)
         if not reason:
             invite_match = re.search(r"(?:discord\.gg|discord\.com/invite|t\.me)/([a-z0-9_-]+)", low)
             if invite_match and invite_match.group(1) != "slateos":
@@ -1094,7 +1094,7 @@ def _read_secret(env_var: str, cred_name: str | None = None) -> str | None:
 async def run() -> None:
     import aiohttp
     homeserver = os.environ.get("SLATE_MATRIX_HOMESERVER", "http://127.0.0.1:8008").rstrip("/")
-    domain = os.environ.get("SLATE_MATRIX_DOMAIN", "slateos.invalid")
+    domain = os.environ.get("SLATE_MATRIX_DOMAIN", "slateinside.com")
     localpart = os.environ.get("SLATE_STAFF_LOCALPART", "slate-staff")
     state_dir = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/slate-matrix-staff"))
     access_token = _read_secret("SLATE_MATRIX_BOT_TOKEN", "matrix-staff-token")
